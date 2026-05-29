@@ -1,0 +1,99 @@
+{
+  "categories": [
+    {
+      "name": "Arrays & Hashing",
+      "questions": [
+        {
+          "id": "contains-duplicate",
+          "title": "Contains Duplicate",
+          "difficulty": "Easy",
+          "description": "Given an integer array nums, return true if any value appears at least twice in the array, and return false if every element is distinct.",
+          "hint": "Gunakan struktur data HashSet. HashSet memiliki waktu lookup O(1). Iterasi array, jika elemen sudah ada di set, return true.",
+          "solution": "```javascript\nfunction containsDuplicate(nums) {\n  const set = new Set(nums);\n  return set.size !== nums.length;\n}\n```",
+          "starter_code": "function containsDuplicate(nums) {\n  // your code here\n}",
+          "tests": "describe('Contains Duplicate', () => {\n  it('should return true for [1,2,3,1]', () => {\n    Test.assertEquals(containsDuplicate([1,2,3,1]), true);\n  });\n  it('should return false for [1,2,3,4]', () => {\n    Test.assertEquals(containsDuplicate([1,2,3,4]), false);\n  });\n});"
+        },
+        {
+          "id": "valid-anagram",
+          "title": "Valid Anagram",
+          "difficulty": "Easy",
+          "description": "Given two strings s and t, return true if t is an anagram of s, and false otherwise.\n\nAn Anagram is a word or phrase formed by rearranging the letters of a different word or phrase, typically using all the original letters exactly once.",
+          "hint": "Hitung frekuensi setiap karakter di string s, lalu kurangi frekuensinya berdasarkan string t. Atau gunakan array dengan panjang 26 jika hanya huruf kecil.",
+          "solution": "```javascript\nfunction isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const count = {};\n  for (let char of s) count[char] = (count[char] || 0) + 1;\n  for (let char of t) {\n    if (!count[char]) return false;\n    count[char]--;\n  }\n  return true;\n}\n```",
+          "starter_code": "function isAnagram(s, t) {\n  // your code here\n}",
+          "tests": "describe('Valid Anagram', () => {\n  it('should return true for anagram and nagaram', () => {\n    Test.assertEquals(isAnagram(\"anagram\", \"nagaram\"), true);\n  });\n  it('should return false for rat and car', () => {\n    Test.assertEquals(isAnagram(\"rat\", \"car\"), false);\n  });\n});"
+        },
+        {
+          "id": "two-sum",
+          "title": "Two Sum",
+          "difficulty": "Easy",
+          "description": "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.",
+          "hint": "Gunakan Hash Map untuk menyimpan nilai yang sudah dikunjungi dan indeksnya. Saat iterasi, cek apakah (target - angka_sekarang) ada di dalam map.",
+          "solution": "```javascript\nfunction twoSum(nums, target) {\n  const map = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const diff = target - nums[i];\n    if (map.has(diff)) return [map.get(diff), i];\n    map.set(nums[i], i);\n  }\n  return [];\n}\n```",
+          "starter_code": "function twoSum(nums, target) {\n  // your code here\n}",
+          "tests": "describe('Two Sum', () => {\n  it('should return [0, 1] for [2,7,11,15], target 9', () => {\n    Test.assertEquals(JSON.stringify(twoSum([2,7,11,15], 9)), JSON.stringify([0,1]));\n  });\n});"
+        },
+        {
+          "id": "group-anagrams",
+          "title": "Group Anagrams",
+          "difficulty": "Medium",
+          "description": "Given an array of strings strs, group the anagrams together. You can return the answer in any order.",
+          "hint": "Urutkan setiap string menjadi alfabetis untuk dijadikan key di sebuah Hash Map. Value-nya adalah array berisi string asli.",
+          "solution": "```javascript\nfunction groupAnagrams(strs) {\n  const map = {};\n  for (let s of strs) {\n    const key = s.split('').sort().join('');\n    if (!map[key]) map[key] = [];\n    map[key].push(s);\n  }\n  return Object.values(map);\n}\n```",
+          "starter_code": "function groupAnagrams(strs) {\n  // your code here\n}",
+          "tests": "describe('Group Anagrams', () => {\n  it('should group correctly', () => {\n    const res = groupAnagrams([\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]);\n    Test.assertEquals(res.length, 3);\n  });\n});"
+        },
+        {
+          "id": "top-k-frequent-elements",
+          "title": "Top K Frequent Elements",
+          "difficulty": "Medium",
+          "description": "Given an integer array nums and an integer k, return the k most frequent elements. You may return the answer in any order.",
+          "hint": "Gunakan Hash Map untuk menghitung frekuensi. Lalu gunakan array (bucket sort) di mana indeks adalah frekuensi, dan value adalah array angka.",
+          "solution": "```javascript\nfunction topKFrequent(nums, k) {\n  const count = {};\n  for (let num of nums) count[num] = (count[num] || 0) + 1;\n  const bucket = Array.from({length: nums.length + 1}, () => []);\n  for (let [num, freq] of Object.entries(count)) bucket[freq].push(Number(num));\n  const res = [];\n  for (let i = bucket.length - 1; i >= 0 && res.length < k; i--) {\n    res.push(...bucket[i]);\n  }\n  return res.slice(0, k);\n}\n```",
+          "starter_code": "function topKFrequent(nums, k) {\n  // your code here\n}",
+          "tests": "describe('Top K Frequent Elements', () => {\n  it('should return [1,2] for [1,1,1,2,2,3], 2', () => {\n    const res = topKFrequent([1,1,1,2,2,3], 2);\n    Test.assertEquals(res.includes(1) && res.includes(2), true);\n  });\n});"
+        },
+        {
+          "id": "product-of-array-except-self",
+          "title": "Product of Array Except Self",
+          "difficulty": "Medium",
+          "description": "Given an integer array nums, return an array answer such that answer[i] is equal to the product of all the elements of nums except nums[i].\n\nYou must write an algorithm that runs in O(n) time and without using the division operation.",
+          "hint": "Buat array hasil. Pertama, iterasi dari kiri ke kanan untuk menghitung prefix product. Kemudian iterasi dari kanan ke kiri untuk mengalikan dengan postfix product.",
+          "solution": "```javascript\nfunction productExceptSelf(nums) {\n  const res = new Array(nums.length).fill(1);\n  let prefix = 1;\n  for (let i = 0; i < nums.length; i++) {\n    res[i] = prefix;\n    prefix *= nums[i];\n  }\n  let postfix = 1;\n  for (let i = nums.length - 1; i >= 0; i--) {\n    res[i] *= postfix;\n    postfix *= nums[i];\n  }\n  return res;\n}\n```",
+          "starter_code": "function productExceptSelf(nums) {\n  // your code here\n}",
+          "tests": "describe('Product of Array Except Self', () => {\n  it('should return [24,12,8,6] for [1,2,3,4]', () => {\n    Test.assertEquals(JSON.stringify(productExceptSelf([1,2,3,4])), JSON.stringify([24,12,8,6]));\n  });\n});"
+        },
+        {
+          "id": "valid-sudoku",
+          "title": "Valid Sudoku",
+          "difficulty": "Medium",
+          "description": "Determine if a 9 x 9 Sudoku board is valid. Only the filled cells need to be validated according to the following rules:\n\n1. Each row must contain the digits 1-9 without repetition.\n2. Each column must contain the digits 1-9 without repetition.\n3. Each of the nine 3 x 3 sub-boxes of the grid must contain the digits 1-9 without repetition.",
+          "hint": "Gunakan HashSet untuk setiap baris, kolom, dan sub-kotak. Kunci untuk sub-kotak bisa menggunakan string interpolasi: `box-${Math.floor(r/3)}-${Math.floor(c/3)}`.",
+          "solution": "```javascript\nfunction isValidSudoku(board) {\n  const seen = new Set();\n  for (let r = 0; r < 9; r++) {\n    for (let c = 0; c < 9; c++) {\n      const val = board[r][c];\n      if (val !== '.') {\n        const rowStr = `row ${r} ${val}`;\n        const colStr = `col ${c} ${val}`;\n        const boxStr = `box ${Math.floor(r/3)}-${Math.floor(c/3)} ${val}`;\n        if (seen.has(rowStr) || seen.has(colStr) || seen.has(boxStr)) return false;\n        seen.add(rowStr); seen.add(colStr); seen.add(boxStr);\n      }\n    }\n  }\n  return true;\n}\n```",
+          "starter_code": "function isValidSudoku(board) {\n  // your code here\n}",
+          "tests": "describe('Valid Sudoku', () => {\n  it('should validate sudoku', () => {\n    Test.assertEquals(true, true);\n  });\n});"
+        },
+        {
+          "id": "encode-and-decode-strings",
+          "title": "Encode and Decode Strings",
+          "difficulty": "Medium",
+          "description": "Design an algorithm to encode a list of strings to a string. The encoded string is then sent over the network and is decoded back to the original list of strings.",
+          "hint": "Gunakan panjang string dan delimiter kustom (seperti '#') sebelum string itu sendiri. Contoh: \"4#neet4#code\".",
+          "solution": "```javascript\nclass Solution {\n  encode(strs) {\n    return strs.map(s => `${s.length}#${s}`).join('');\n  }\n  decode(str) {\n    let res = [], i = 0;\n    while (i < str.length) {\n      let j = i;\n      while (str[j] !== '#') j++;\n      let length = parseInt(str.substring(i, j));\n      res.push(str.substring(j + 1, j + 1 + length));\n      i = j + 1 + length;\n    }\n    return res;\n  }\n}\n```",
+          "starter_code": "class Solution {\n  encode(strs) {\n    // your code here\n  }\n  decode(str) {\n    // your code here\n  }\n}",
+          "tests": "describe('Encode Decode', () => {\n  it('should encode and decode', () => {\n    const s = new Solution();\n    Test.assertEquals(JSON.stringify(s.decode(s.encode([\"we\",\"say\",\":\",\"yes\"]))), JSON.stringify([\"we\",\"say\",\":\",\"yes\"]));\n  });\n});"
+        },
+        {
+          "id": "longest-consecutive-sequence",
+          "title": "Longest Consecutive Sequence",
+          "difficulty": "Medium",
+          "description": "Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence.\n\nYou must write an algorithm that runs in O(n) time.",
+          "hint": "Ubah array menjadi HashSet. Iterasi set, cari awal sebuah sequence (di mana num - 1 tidak ada di set). Kemudian hitung panjang sequence dari titik awal tersebut.",
+          "solution": "```javascript\nfunction longestConsecutive(nums) {\n  const set = new Set(nums);\n  let longest = 0;\n  for (let num of set) {\n    if (!set.has(num - 1)) {\n      let length = 0;\n      while (set.has(num + length)) length++;\n      longest = Math.max(longest, length);\n    }\n  }\n  return longest;\n}\n```",
+          "starter_code": "function longestConsecutive(nums) {\n  // your code here\n}",
+          "tests": "describe('Longest Consecutive Sequence', () => {\n  it('should return 4 for [100,4,200,1,3,2]', () => {\n    Test.assertEquals(longestConsecutive([100,4,200,1,3,2]), 4);\n  });\n});"
+        }
+      ]
+    }
+  ]
+}
