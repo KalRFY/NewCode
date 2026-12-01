@@ -169,3 +169,9 @@ body, html {
   background: var(--border-hover); 
 }
 
+/* Disable page-container scroll when chatbot is active to prevent scroll locks */
+.page-container:has(.chatbot-page) {
+  overflow: hidden !important;
+}
+
+

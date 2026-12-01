@@ -14,10 +14,11 @@
 
     <!-- Questions List -->
     <div v-else class="categories-list">
-      <div class="category-section">
-        <h2 class="category-title">All Questions ({{ katas.length }})</h2>
+      <div v-for="category in questionCategories" :key="category.id" class="category-section">
+        <h2 class="category-title">{{ category.title }}</h2>
+        <p v-if="category.subtitle" class="category-subtitle">{{ category.subtitle }}</p>
         <div class="questions-grid">
-          <div v-for="q in katas" :key="q.id" class="question-card" :class="{'expanded': expandedQ === q.id}">
+          <div v-for="q in category.questions" :key="q.id" class="question-card" :class="{'expanded': expandedQ === q.id}">
             <div class="q-header" @click="toggleQ(q.id)">
               <div class="q-info">
                 <span class="q-difficulty" :class="getDiffLabel(q.difficulty).toLowerCase()">{{ getDiffLabel(q.difficulty) }}</span>
@@ -50,7 +51,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ChevronDownIcon } from 'lucide-vue-next'
 import { supabase } from '../supabase'
@@ -64,10 +65,39 @@ const expandedQ = ref(null)
 const moduleInfo = ref({ title: 'Module', subtitle: 'Module description' })
 
 const getDiffLabel = (kyu) => {
-  if (kyu >= 7) return 'Easy'
-  if (kyu >= 4) return 'Medium'
+  if (kyu >= 8) return 'Easy'
+  if (kyu >= 5) return 'Medium'
   return 'Hard'
 }
+
+const questionCategories = computed(() => {
+  if (route.params.id !== 'road-to-easy') {
+    return [{
+      id: 'all',
+      title: `All Questions (${katas.value.length})`,
+      subtitle: '',
+      questions: katas.value
+    }]
+  }
+
+  const easyQuestions = katas.value.filter((kata) => kata.difficulty >= 8)
+  const mediumQuestions = katas.value.filter((kata) => kata.difficulty >= 5 && kata.difficulty < 8)
+
+  return [
+    {
+      id: 'easy',
+      title: `Easy (${easyQuestions.length})`,
+      subtitle: 'Dasar Python, operasi sederhana, string, list, dan dictionary untuk membangun fondasi.',
+      questions: easyQuestions
+    },
+    {
+      id: 'medium',
+      title: `Medium (${mediumQuestions.length})`,
+      subtitle: 'Latihan transisi menuju level Easy Blind 75: loop, array scan, frequency map, pair sum, dan Two Sum.',
+      questions: mediumQuestions
+    }
+  ].filter((category) => category.questions.length > 0)
+})
 
 const toggleQ = (id) => {
   expandedQ.value = expandedQ.value === id ? null : id
@@ -142,6 +172,12 @@ const closeModal = () => {
   padding-bottom: 10px; border-bottom: 1px solid var(--border-color);
   color: var(--accent-gold);
 }
+.category-subtitle {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: -8px 0 18px;
+}
 
 .questions-grid { display: flex; flex-direction: column; gap: 16px; }
 .question-card {
@@ -155,7 +191,7 @@ const closeModal = () => {
   padding: 20px; display: flex; justify-content: space-between; align-items: center;
   cursor: pointer; user-select: none;
 }
-.q-info { display: flex; align-items: center; gap: 16px; }
+.q-info { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .q-difficulty {
   font-size: 0.75rem; font-weight: 700; padding: 4px 8px; border-radius: 6px; text-transform: uppercase;
 }

@@ -10,15 +10,15 @@ VALUES
   'alphabetically-smallest-string-builder',
   'Given a list of strings, concatenate those strings to form the smallest string in alphabetical order. For instance, `a` is less than `b`, `ab` is less than `ac`, and `ab` is less than `abc`.
 
-**Example 1**
+## Example 1
 Suppose `substrings = ["a", "bd", "ac", "cd"]`.
 Output: `"aacbdcd"`
 
-**Example 2**
+## Example 2
 Suppose `substrings = ["c", "cc", "cca", "cccb"]`.
 Output: `"ccacccbccc"`
 
-**Constraints**
+## Constraints
 - `1 <= size of substrings[] <= 3500`
 - `1 <= length of substrings[i] <= 1000`
 - Each `substrings[i]` is composed of lowercase letters only, `ascii[a-z]`.',
@@ -53,12 +53,29 @@ The weight of a character is its alphabetical index (e.g. `a`=1, `b`=2, `c`=3...
 The weight of a string is the sum of the weights of its characters.
 Given a string `s`, find the sum of weights of all its palindromic substrings.
 
-**Example 2**
+## Example 1
+Input: `s = "abcbd"`
+Output: `19`
+
+Explanation:
+
+| Palindromic Substring | Sum of Alphabetical Weights |
+| --- | --- |
+| `a` | `1` |
+| `b` | `2` |
+| `c` | `3` |
+| `b` | `2` |
+| `d` | `4` |
+| `bcb` | `2 + 3 + 2 = 7` |
+
+The sum of alphabetical weights of all palindromic substrings is `19`.
+
+## Example 2
 Input: `s = "abdaa"`
 Output: `11`
 Explanation: The palindromic substrings of the string s are "a", "b", "d", "a", "a", and "aa", and the sum of alphabetical weights of all palindromic substrings is `1 + 2 + 4 + 1 + 1 + 2 = 11`.
 
-**Constraints**
+## Constraints
 - `1 <= |s| <= 2000`
 - It is guaranteed that the string `s` consists of lowercase English letters.',
   5,
@@ -88,6 +105,8 @@ Explanation: The palindromic substrings of the string s are "a", "b", "d", "a", 
     def sumOfWeights(self, s: str) -> int:
         pass',
   'Test.describe("Sum of Weights")
+Test.it("Should pass Example 1")
+Test.assert_equals(Solution().sumOfWeights("abcbd"), 19)
 Test.it("Should pass Example 2")
 Test.assert_equals(Solution().sumOfWeights("abdaa"), 11)',
   'ibm'
@@ -99,12 +118,12 @@ Test.assert_equals(Solution().sumOfWeights("abdaa"), 11)',
   'stream-sort-grab-medium',
   'Accepts a list of integers. Returns a list of integers which are sorted in descending order, but without the five last items from the original input.
 
-**Example 1**
+## Example 1
 Input: `[1, 2, 3, 4, 5, 6, 7, 8, 9]`
 Output: `[4, 3, 2, 1]`
 Explanation: The last 5 items (`5, 6, 7, 8, 9`) are removed from the input. The remaining items (`1, 2, 3, 4`) are then sorted in descending order.
 
-**Example 2**
+## Example 2
 Input: `[40, 20, 10, 30, 90, 100]`
 Output: `[40]`
 Explanation: Remove the last 5 items (`20, 10, 30, 90, 100`). The remaining item is `[40]`. Sorted descending is `[40]`.',
@@ -145,7 +164,7 @@ Test.assert_equals(Solution().streamSort([1, 2, 3]), [])',
 
 Given two decks of cards (arrays `andrea` and `maria`) and the starting string `s` ("Even" or "Odd"), return the name of the winner ("Andrea", "Maria", or "Tie").
 
-**Constraints**
+## Constraints
 - `2 <= n <= 10^5`',
   6,
   'Simulate the game loop based on whether the starting string is Even or Odd. Keep track of both scores.',
@@ -184,14 +203,25 @@ Test.assert_equals(Solution().winner([1, 2, 3], [2, 1, 3], "Odd"), "Andrea")',
   'Given a string, find the minimum number of non-empty disjoint segments the string can be partitioned into, such that each segment contains no repeated characters, after performing the following operation exactly once:
 - Choose any lowercase English character and remove all its occurrences from the string.
 
-**Example 1**
-Input: `s = "abcccde"`
+## Example 1
+Input: `s = "abccde"`
 Output: `1`
-Explanation: Removing `c` gives `abde`. The optimal partition is `["abde"]` which is 1 segment.
-Removing `a` gives `bcccde` -> optimal partition `["bc", "c", "cde"]` (3 segments).
+
+Explanation:
+
+Possible ways to remove characters from the string:
+
+| Character removed | String after removal | Optimal Partition |
+| --- | --- | --- |
+| `a` | `bccde` | `"bc", "c", "de"` |
+| `b` | `accde` | `"ac", "c", "de"` |
+| `c` | `abde` | `"abde"` |
+| `d` | `abcce` | `"abc", "c", "e"` |
+| `e` | `abccd` | `"abc", "c", "cd"` |
+
 The minimum possible segments is 1.
 
-**Example 2**
+## Example 2
 Input: `s = "abdaa"`
 Output: `1`
 Explanation: Remove `a`, resulting in `bd`, which contains no repeating characters.',
@@ -222,7 +252,7 @@ Explanation: Remove `a`, resulting in `bd`, which contains no repeating characte
         pass',
   'Test.describe("Distinct Partitions")
 Test.it("Example 1")
-Test.assert_equals(Solution().distinctPartitions("abcccde"), 1)
+Test.assert_equals(Solution().distinctPartitions("abccde"), 1)
 Test.it("Example 2")
 Test.assert_equals(Solution().distinctPartitions("abdaa"), 1)',
   'goto'
@@ -239,11 +269,11 @@ Determine the minimum number of teams such that:
 
 If it is not possible to divide all participants under these conditions, return `-1`.
 
-**Example 1**
+## Example 1
 Suppose `teamSize_1 = 3`, `teamSize_2 = 4`, and `p = 6`
 Output: `2` (two teams of 3)
 
-**Example 2**
+## Example 2
 Suppose `teamSize_1 = 3`, `teamSize_2 = 4`, and `p = 2`
 Output: `-1`',
   6,
@@ -278,11 +308,11 @@ Test.assert_equals(Solution().countTeams(3, 4, 2), -1)',
   'grab-stream-sliding-window',
   'Accepts a list of integers. Returns a list of integer triplets (arrays of three elements) representing three consecutive numbers from the input (a sliding window).
 
-**Example 1**
+## Example 1
 Input: `[1, 2, 3, 4, 5, 6, 7]`
 Output: `[[1, 2, 3], [2, 3, 4], [3, 4, 5], [4, 5, 6], [5, 6, 7]]`
 
-**Example 2**
+## Example 2
 Input: `[11, 22, 33, 44]`
 Output: `[[11, 22, 33], [22, 33, 44]]`',
   7,
@@ -302,6 +332,187 @@ Test.assert_equals(Solution().slidingWindow([1, 2, 3, 4, 5, 6, 7]), [[1, 2, 3], 
 Test.it("Example 2")
 Test.assert_equals(Solution().slidingWindow([11, 22, 33, 44]), [[11, 22, 33], [22, 33, 44]])',
   'grab'
+),
+
+-- Grab 3
+(
+  'Stream Merge Case Transform',
+  'grab-stream-merge-case-transform',
+  'Adapted from the Grab RxJS screenshot task.
+
+Accepts two streams (represented here as two lists of strings). Return a single list where:
+- Strings from the first input are converted to uppercase.
+- Strings from the second input are converted to lowercase.
+- All transformed values from the first input appear before transformed values from the second input.
+
+## Example 1
+Input: `first = ["abc", "aaaaa", "aaaab"]`, `second = ["XYZ", "Codility"]`
+Output: `["ABC", "AAAAA", "AAAAB", "xyz", "codility"]`
+
+## Example 2
+Input: `first = ["a", "B", "cD"]`, `second = ["Aa", "bB", "CC", "dd"]`
+Output: `["A", "B", "CD", "aa", "bb", "cc", "dd"]`',
+  7,
+  'Transform the first list with `.upper()`, transform the second list with `.lower()`, then concatenate both lists.',
+  'class Solution:
+    def mergeCaseTransform(self, first: list[str], second: list[str]) -> list[str]:
+        upper_first = [item.upper() for item in first]
+        lower_second = [item.lower() for item in second]
+        return upper_first + lower_second',
+  'class Solution:
+    def mergeCaseTransform(self, first: list[str], second: list[str]) -> list[str]:
+        pass',
+  'describe("Stream Merge Case Transform")
+it("Example 1")
+Test.assert_equals(Solution().mergeCaseTransform(["abc", "aaaaa", "aaaab"], ["XYZ", "Codility"]), ["ABC", "AAAAA", "AAAAB", "xyz", "codility"])
+it("Example 2")
+Test.assert_equals(Solution().mergeCaseTransform(["a", "B", "cD"], ["Aa", "bB", "CC", "dd"]), ["A", "B", "CD", "aa", "bb", "cc", "dd"])',
+  'grab'
+),
+
+-- Grab 4
+(
+  'Stream Consecutive Pairs',
+  'grab-stream-consecutive-pairs',
+  'Adapted from the Grab RxJS screenshot task.
+
+Accepts a stream of integers (represented here as a list). Return pairs of two consecutive numbers from the input, with no overlaps. There will always be an even number of integers.
+
+## Example 1
+Input: `[1, 2, 3, 4, 5, 6]`
+Output: `[[1, 2], [3, 4], [5, 6]]`
+
+## Example 2
+Input: `[100, 200]`
+Output: `[[100, 200]]`',
+  7,
+  'Iterate with a step of 2 and slice `nums[i:i+2]` for every pair.',
+  'class Solution:
+    def consecutivePairs(self, nums: list[int]) -> list[list[int]]:
+        pairs = []
+        for i in range(0, len(nums), 2):
+            pairs.append(nums[i:i+2])
+        return pairs',
+  'class Solution:
+    def consecutivePairs(self, nums: list[int]) -> list[list[int]]:
+        pass',
+  'describe("Stream Consecutive Pairs")
+it("Example 1")
+Test.assert_equals(Solution().consecutivePairs([1, 2, 3, 4, 5, 6]), [[1, 2], [3, 4], [5, 6]])
+it("Example 2")
+Test.assert_equals(Solution().consecutivePairs([100, 200]), [[100, 200]])',
+  'grab'
+),
+
+-- GoTo 4
+(
+  'Sub-Palindrome',
+  'goto-sub-palindrome',
+  'A palindrome is a string that reads the same forwards and backwards, such as `121` or `racecar`. A substring is a contiguous sequence of characters within a string.
+
+Given a string `s`, return how many unique substrings of `s` are palindromes.
+
+## Example 1
+Input: `s = "mokkori"`
+Output: `7`
+Explanation: The distinct palindrome substrings are `m`, `o`, `k`, `r`, `i`, `kk`, and `okko`.
+
+## Example 2
+Input: `s = "aabaa"`
+Output: `5`
+Explanation: The distinct palindromes are `a`, `aa`, `aabaa`, `aba`, and `b`.
+
+## Constraints
+- `1 <= len(s) <= 5000`
+- Each character is in the range `a-z`.',
+  5,
+  'Expand around every possible center and store each palindrome in a set so duplicates are counted once.',
+  'class Solution:
+    def palindrome(self, s: str) -> int:
+        seen = set()
+        n = len(s)
+
+        def expand(left, right):
+            while left >= 0 and right < n and s[left] == s[right]:
+                seen.add(s[left:right + 1])
+                left -= 1
+                right += 1
+
+        for i in range(n):
+            expand(i, i)
+            expand(i, i + 1)
+
+        return len(seen)',
+  'class Solution:
+    def palindrome(self, s: str) -> int:
+        pass',
+  'describe("Sub-Palindrome")
+it("Example 1")
+Test.assert_equals(Solution().palindrome("mokkori"), 7)
+it("Sample 0")
+Test.assert_equals(Solution().palindrome("aabaa"), 5)
+it("Should count distinct palindromes only once")
+Test.assert_equals(Solution().palindrome("aaa"), 3)',
+  'goto'
+),
+
+-- GoTo 5
+(
+  'Good Binary Strings',
+  'goto-good-binary-strings',
+  'In a good binary string:
+1. The number of `0`s equals the number of `1`s.
+2. For every prefix of the string, the number of `1`s is greater than or equal to the number of `0`s.
+
+Optimize a good binary string by rearranging its good substrings to create the largest possible numeric value.
+
+## Rules
+- A good string can contain multiple good substrings.
+- Two adjacent good substrings can be swapped if the resulting string remains good.
+- Two substrings are adjacent if the last character of the first substring is immediately before the first character of the second substring.
+
+Return the largest possible binary value as a string.
+
+## Sample 0
+Input: `binString = "11011000"`
+Output: `"11100100"`
+
+## Sample 1
+Input: `binString = "1100"`
+Output: `"1100"`
+
+## Constraints
+- Each character of `binString` is in `{0, 1}`.
+- `1 <= len(binString) <= 50`
+- `binString` is a good string.',
+  4,
+  'This is the classic special binary string problem. Split the string into primitive balanced good substrings, recursively optimize each inner part, sort the optimized chunks in descending order, then join them.',
+  'class Solution:
+    def largestMagical(self, binString: str) -> str:
+        chunks = []
+        balance = 0
+        start = 0
+
+        for i, char in enumerate(binString):
+            balance += 1 if char == "1" else -1
+            if balance == 0:
+                inner = self.largestMagical(binString[start + 1:i])
+                chunks.append("1" + inner + "0")
+                start = i + 1
+
+        chunks.sort(reverse=True)
+        return "".join(chunks)',
+  'class Solution:
+    def largestMagical(self, binString: str) -> str:
+        pass',
+  'describe("Good Binary Strings")
+it("Sample 0")
+Test.assert_equals(Solution().largestMagical("11011000"), "11100100")
+it("Sample 1")
+Test.assert_equals(Solution().largestMagical("1100"), "1100")
+it("Should optimize adjacent good substrings")
+Test.assert_equals(Solution().largestMagical("101100"), "110010")',
+  'goto'
 )
 ON CONFLICT (slug) DO UPDATE SET
   title = EXCLUDED.title,

@@ -1,13 +1,28 @@
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
+require('dotenv').config();
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 const PORT = process.env.PORT || 3001;
 
+// Import Middleware
+const errorHandler = require('./middleware/errorHandler');
+
+// Import Routes
+const chatRoutes = require('./routes/chat');
+const uploadRoutes = require('./routes/upload');
+
+// Mount Routes
+app.use('/api/chat/upload', uploadRoutes); // Mount before /api/chat
+app.use('/api/chat', chatRoutes);
+
+// File execution dependencies
 const fs = require('fs');
 const path = require('path');
 const { exec } = require('child_process');
@@ -71,6 +86,9 @@ app.get('/api/runtimes', async (req, res) => {
         res.status(500).json({ error: 'Failed to fetch runtimes', details: error.message });
     }
 });
+
+// Global Error Handler
+app.use(errorHandler);
 
 app.listen(PORT, () => {
     console.log(`Backend server running on http://localhost:${PORT}`);

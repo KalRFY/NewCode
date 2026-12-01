@@ -16,9 +16,7 @@
           <div class="panel-content">
             <template v-if="activeTab === 'instructions'">
               <h2>{{ kata.title }}</h2>
-              <div class="markdown-content">
-                <pre class="description-text">{{ kata.description }}</pre>
-              </div>
+              <div class="markdown-content" v-html="renderedDescription"></div>
               <div class="action-buttons">
                 <button class="btn btn-primary" @click="showHint">Show Hint</button>
                 <button class="btn btn-primary" @click="showSolution">View Solution</button>
@@ -73,12 +71,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor'
 import { Splitpanes, Pane } from 'splitpanes'
 import 'splitpanes/dist/splitpanes.css'
 import confetti from 'canvas-confetti'
+import { marked } from 'marked'
 import Modal from '../components/Modal.vue'
 import { supabase } from '../supabase'
 
@@ -120,6 +119,13 @@ const currentHint = ref('')
 const currentSolution = ref('')
 const activeTab = ref('instructions')
 const executionOutput = ref('')
+
+marked.setOptions({
+  breaks: true,
+  gfm: true
+})
+
+const renderedDescription = computed(() => marked.parse(kata.value.description || ''))
 
 onMounted(async () => {
   const slug = route.params.id
@@ -177,7 +183,7 @@ function it(name, fn) { console.log("  Test: " + name); fn(); }
   }
   
   try {
-    const res = await fetch('http://localhost:3001/api/execute', {
+    const res = await fetch('https://emkc.org/api/v2/piston/execute', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -186,8 +192,12 @@ function it(name, fn) { console.log("  Test: " + name); fn(); }
         files: [{ name: 'main.' + (isPython ? 'py' : 'js'), content: finalCode }]
       })
     });
+    if (!res.ok) {
+      return `Execution Error: Piston returned ${res.status}`;
+    }
     const data = await res.json();
-    return data.run?.output || "Error";
+    const output = (data.run?.stdout || '') + (data.run?.stderr || '');
+    return output || data.run?.output || "Error";
   } catch (err) {
     return "Execution Error: " + err.message;
   }
@@ -301,6 +311,7 @@ const showSolution = () => { showModal("Solution", currentSolution.value || "No 
   display: flex;
   flex-direction: column;
   background-color: var(--bg-dark);
+  min-width: 0;
 }
 
 
@@ -340,13 +351,140 @@ const showSolution = () => { showModal("Solution", currentSolution.value || "No 
 .panel-content {
   padding: 20px;
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1;
+  min-width: 0;
+}
+
+.markdown-content {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.7;
+  color: var(--text-main);
+}
+
+:deep(.markdown-content p) {
+  margin: 0 0 16px;
+  color: var(--text-main);
+  line-height: 1.75;
+}
+
+:deep(.markdown-content h2) {
+  margin: 30px 0 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+:deep(.markdown-content h3) {
+  margin: 22px 0 10px;
+  color: var(--accent-gold);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+:deep(.markdown-content ul),
+:deep(.markdown-content ol) {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  color: var(--text-main);
+}
+
+:deep(.markdown-content li) {
+  margin: 7px 0;
+  line-height: 1.65;
+}
+
+:deep(.markdown-content code) {
+  padding: 2px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: 5px;
+  background: var(--bg-panel-light);
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em;
+  white-space: pre-wrap;
+}
+
+:deep(.markdown-content pre) {
+  margin: 12px 0 18px;
+  padding: 14px 16px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #111827;
+  color: #e5e7eb;
+  line-height: 1.6;
+}
+
+:deep(.markdown-content pre code) {
+  padding: 0;
+  border: none;
+  background: transparent;
+  white-space: pre;
+}
+
+:deep(.markdown-content blockquote) {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-left: 3px solid var(--accent-gold);
+  border-radius: 6px;
+  background: rgba(251, 192, 45, 0.08);
+  color: var(--text-main);
+}
+
+:deep(.markdown-content table) {
+  width: 100%;
+  margin: 14px 0 20px;
+  border-collapse: collapse;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.92rem;
+}
+
+:deep(.markdown-content th),
+:deep(.markdown-content td) {
+  padding: 11px 12px;
+  border: 1px solid var(--border-color);
+  vertical-align: top;
+  text-align: left;
+  line-height: 1.55;
+}
+
+:deep(.markdown-content th) {
+  background: var(--bg-panel-light);
+  color: var(--text-main);
+  font-weight: 800;
+}
+
+:deep(.markdown-content td) {
+  color: var(--text-main);
+}
+
+:deep(.markdown-content td code),
+:deep(.markdown-content th code) {
+  white-space: normal;
+}
+
+:deep(.markdown-content strong) {
+  color: var(--text-main);
+  font-weight: 800;
 }
 
 .action-buttons {
   margin-top: 30px;
   display: flex;
   gap: 10px;
+  flex-wrap: wrap;
 }
 
 .editor-container {

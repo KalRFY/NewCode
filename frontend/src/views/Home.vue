@@ -27,8 +27,8 @@
             <div class="custom-select-wrapper">
               <CodeIcon class="select-icon" />
               <select v-model="selectedLanguage" class="custom-select">
-                <option value="javascript">JavaScript</option>
                 <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
               </select>
               <ChevronDownIcon class="chevron-icon" />
             </div>
@@ -159,7 +159,7 @@ import {
 
 const router = useRouter()
 
-const selectedLanguage = ref('javascript')
+const selectedLanguage = ref('python')
 const selectedFocus = ref('rank-up')
 const searchQuery = ref('')
 
@@ -608,4 +608,3 @@ const skipSuggested = () => {
   100% { transform: rotate(360deg); }
 }
 </style>
-

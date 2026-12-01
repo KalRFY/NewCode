@@ -30,7 +30,8 @@
               </ul>
             </div>
           </div>
-          <div class="track-footer">
+          <div class="track-footer" style="display: flex; gap: 12px;">
+            <button class="btn w-full" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-main);" @click="$router.push('/learn/python-basics')">Basics</button>
             <button class="btn btn-primary w-full" @click="startCourse('python')">Start Learning</button>
           </div>
         </div>
@@ -58,8 +59,38 @@
               </ul>
             </div>
           </div>
-          <div class="track-footer">
+          <div class="track-footer" style="display: flex; gap: 12px;">
+            <button class="btn w-full" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-main);" @click="$router.push('/learn/javascript-basics')">Basics</button>
             <button class="btn btn-primary w-full" @click="startCourse('javascript')">Start Learning</button>
+          </div>
+        </div>
+
+        <!-- Node.js Track -->
+        <div class="track-card">
+          <div class="track-header">
+            <div class="lang-icon node-icon">Nd</div>
+            <div class="track-title-wrapper">
+              <h3>Node.js Essentials</h3>
+              <span class="badge">Intermediate</span>
+            </div>
+          </div>
+          <div class="track-content">
+            <p class="desc">
+              JavaScript di server. Pelajari module system, HTTP, file system, streams, Express, autentikasi, hingga deployment produksi.
+            </p>
+            <div class="modules">
+              <h4>Course Modules:</h4>
+              <ul>
+                <li><span class="dot"></span> Modules & Built-in APIs (fs, path, http)</li>
+                <li><span class="dot"></span> Express, Middleware & REST</li>
+                <li><span class="dot"></span> Streams, Buffers & EventEmitter</li>
+                <li><span class="dot"></span> Auth, Database & Deployment</li>
+              </ul>
+            </div>
+          </div>
+          <div class="track-footer" style="display: flex; gap: 12px;">
+            <button class="btn w-full" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-main);" @click="$router.push('/learn/nodejs-basics')">Basics</button>
+            <button class="btn btn-primary w-full" @click="startCourse('nodejs')">Start Learning</button>
           </div>
         </div>
       </div>
@@ -68,7 +99,16 @@
 </template>
 
 <script setup>
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+
 const startCourse = (lang) => {
+  if (lang === 'python') {
+    router.push('/learn/python')
+    return
+  }
+
   alert(`Navigating to ${lang} course... (Module system coming soon)`)
 }
 </script>
@@ -154,6 +194,12 @@ const startCourse = (lang) => {
 .js-icon {
   background: linear-gradient(135deg, #F7DF1E 0%, #D4B800 100%);
   color: #000;
+}
+
+.node-icon {
+  background: linear-gradient(135deg, #68A063 0%, #3C873A 100%);
+  color: #fff;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
 }
 
 .track-title-wrapper h3 {

@@ -1,6 +1,6 @@
 -- ============================================================================
 -- ROAD TO EASY MODULE (Python)
--- 20 Progressive exercises for absolute beginners
+-- 30 Progressive exercises for absolute beginners
 -- ============================================================================
 
 -- Tambahkan kolom module jika belum ada
@@ -9,7 +9,7 @@ ALTER TABLE katas ADD COLUMN IF NOT EXISTS module TEXT DEFAULT 'blind-75';
 -- Update katas lama menjadi blind-75
 UPDATE katas SET module = 'blind-75' WHERE module IS NULL;
 
--- Insert 20 Soal Baru
+-- Insert 30 Soal Baru
 INSERT INTO katas (title, slug, description, difficulty, hint, solution, initial_code, test_cases, module) VALUES
 
 -- 1. Hello World
@@ -391,7 +391,7 @@ Test.assert_equals(Solution().getValue({"a": 10, "b": 20}, "b"), 20)',
 (
   'Find the Missing Complement', 'rte-20-missing-comp',
   '(Preparation for Two Sum) You are given an array of numbers and a target. You are trying to find if there is a number in the array that adds up to the target with the first element of the array. Return that complement number, or -1 if not found.',
-  9, 'Calculate `diff = target - arr[0]`. Then loop through the rest of the array (or check using `in` if you convert it to a set) to see if `diff` exists.',
+  7, 'Calculate `diff = target - arr[0]`. Then loop through the rest of the array (or check using `in` if you convert it to a set) to see if `diff` exists.',
   'class Solution:
     def findComplement(self, arr: list[int], target: int) -> int:
         if not arr: return -1
@@ -411,4 +411,259 @@ Test.assert_equals(Solution().findComplement([2, 5, 7, 3], 9), 7)
 it("should return -1 if complement not found")
 Test.assert_equals(Solution().findComplement([2, 5, 8, 3], 9), -1)',
   'road-to-easy'
-);
+),
+
+-- 21. Count Positive Numbers
+(
+  'Count Positive Numbers', 'rte-21-count-positive',
+  'Write a function that takes a list of integers and returns how many numbers are greater than 0.',
+  7, 'Start with `count = 0`, loop through the list, and add 1 whenever a number is greater than 0.',
+  'class Solution:
+    def countPositive(self, arr: list[int]) -> int:
+        count = 0
+        for num in arr:
+            if num > 0:
+                count += 1
+        return count',
+  'class Solution:
+    def countPositive(self, arr: list[int]) -> int:
+        # your code here
+        pass',
+  'describe("Count Positive Numbers")
+it("should count positive numbers")
+Test.assert_equals(Solution().countPositive([-2, 0, 3, 4, -1]), 2)
+it("should return 0 when there are no positives")
+Test.assert_equals(Solution().countPositive([-5, -1, 0]), 0)',
+  'road-to-easy'
+),
+
+-- 22. Count Even Numbers
+(
+  'Count Even Numbers', 'rte-22-count-even',
+  'Write a function that takes a list of integers and returns how many of them are even.',
+  7, 'Use modulo: a number is even when `num % 2 == 0`.',
+  'class Solution:
+    def countEven(self, arr: list[int]) -> int:
+        count = 0
+        for num in arr:
+            if num % 2 == 0:
+                count += 1
+        return count',
+  'class Solution:
+    def countEven(self, arr: list[int]) -> int:
+        # your code here
+        pass',
+  'describe("Count Even Numbers")
+it("should count even values")
+Test.assert_equals(Solution().countEven([1, 2, 3, 4, 6]), 3)
+it("should handle an empty list")
+Test.assert_equals(Solution().countEven([]), 0)',
+  'road-to-easy'
+),
+
+-- 23. Filter Greater Than Target
+(
+  'Filter Greater Than Target', 'rte-23-filter-greater',
+  'Create a function that returns a new list containing only the numbers from `arr` that are greater than `target`.',
+  7, 'Create an empty list, loop through `arr`, and use `.append(num)` when `num > target`.',
+  'class Solution:
+    def greaterThan(self, arr: list[int], target: int) -> list[int]:
+        result = []
+        for num in arr:
+            if num > target:
+                result.append(num)
+        return result',
+  'class Solution:
+    def greaterThan(self, arr: list[int], target: int) -> list[int]:
+        # your code here
+        pass',
+  'describe("Filter Greater Than Target")
+it("should return numbers greater than 3")
+Test.assert_equals(Solution().greaterThan([1, 4, 2, 5, 3], 3), [4, 5])
+it("should return an empty list when none match")
+Test.assert_equals(Solution().greaterThan([1, 2], 5), [])',
+  'road-to-easy'
+),
+
+-- 24. Maximum in Array
+(
+  'Maximum in Array', 'rte-24-max-array',
+  'Write a function that returns the largest number in a non-empty list of integers.',
+  7, 'Set `largest = arr[0]`, then loop through the list and update it when you find a bigger number.',
+  'class Solution:
+    def maxArray(self, arr: list[int]) -> int:
+        largest = arr[0]
+        for num in arr:
+            if num > largest:
+                largest = num
+        return largest',
+  'class Solution:
+    def maxArray(self, arr: list[int]) -> int:
+        # your code here
+        pass',
+  'describe("Maximum in Array")
+it("should return the largest number")
+Test.assert_equals(Solution().maxArray([3, 9, 2, 7]), 9)
+it("should work with negative numbers")
+Test.assert_equals(Solution().maxArray([-10, -3, -7]), -3)',
+  'road-to-easy'
+),
+
+-- 25. Is List Sorted?
+(
+  'Is List Sorted?', 'rte-25-is-sorted',
+  'Write a function that returns `True` if a list is sorted in non-decreasing order, and `False` otherwise.',
+  7, 'Compare each item with the item before it. If `arr[i] < arr[i - 1]`, the list is not sorted.',
+  'class Solution:
+    def isSorted(self, arr: list[int]) -> bool:
+        for i in range(1, len(arr)):
+            if arr[i] < arr[i - 1]:
+                return False
+        return True',
+  'class Solution:
+    def isSorted(self, arr: list[int]) -> bool:
+        # your code here
+        pass',
+  'describe("Is List Sorted?")
+it("should return True for sorted lists")
+Test.assert_equals(Solution().isSorted([1, 2, 2, 5]), True)
+it("should return False for unsorted lists")
+Test.assert_equals(Solution().isSorted([1, 4, 3]), False)',
+  'road-to-easy'
+),
+
+-- 26. Count Character
+(
+  'Count Character', 'rte-26-count-character',
+  'Write a function that counts how many times character `ch` appears in string `s`.',
+  7, 'Loop through the string one character at a time and increment a counter when the character matches `ch`.',
+  'class Solution:
+    def countChar(self, s: str, ch: str) -> int:
+        count = 0
+        for c in s:
+            if c == ch:
+                count += 1
+        return count',
+  'class Solution:
+    def countChar(self, s: str, ch: str) -> int:
+        # your code here
+        pass',
+  'describe("Count Character")
+it("should count matching characters")
+Test.assert_equals(Solution().countChar("banana", "a"), 3)
+it("should return 0 when the character is missing")
+Test.assert_equals(Solution().countChar("hello", "z"), 0)',
+  'road-to-easy'
+),
+
+-- 27. Build Frequency Dictionary
+(
+  'Build Frequency Dictionary', 'rte-27-frequency-dict',
+  'Create a function that takes a list of strings and returns a dictionary where each key is a string and each value is how many times it appears.',
+  7, 'Use a dictionary. For each word, set `freq[word] = freq.get(word, 0) + 1`.',
+  'class Solution:
+    def frequencyDict(self, words: list[str]) -> dict:
+        freq = {}
+        for word in words:
+            freq[word] = freq.get(word, 0) + 1
+        return freq',
+  'class Solution:
+    def frequencyDict(self, words: list[str]) -> dict:
+        # your code here
+        pass',
+  'describe("Build Frequency Dictionary")
+it("should count repeated words")
+Test.assert_equals(Solution().frequencyDict(["cat", "dog", "cat"]), {"cat": 2, "dog": 1})
+it("should handle an empty list")
+Test.assert_equals(Solution().frequencyDict([]), {})',
+  'road-to-easy'
+),
+
+-- 28. Most Frequent Number
+(
+  'Most Frequent Number', 'rte-28-most-frequent',
+  'Write a function that returns the number that appears most often in a non-empty list. If there is a tie, return the number that reaches the highest frequency first.',
+  7, 'Keep a frequency dictionary and update the current best number whenever its count becomes larger than the best count.',
+  'class Solution:
+    def mostFrequent(self, arr: list[int]) -> int:
+        freq = {}
+        best = arr[0]
+        best_count = 0
+        for num in arr:
+            freq[num] = freq.get(num, 0) + 1
+            if freq[num] > best_count:
+                best = num
+                best_count = freq[num]
+        return best',
+  'class Solution:
+    def mostFrequent(self, arr: list[int]) -> int:
+        # your code here
+        pass',
+  'describe("Most Frequent Number")
+it("should return the most frequent number")
+Test.assert_equals(Solution().mostFrequent([1, 2, 2, 3, 2]), 2)
+it("should keep the first number that reaches the best count")
+Test.assert_equals(Solution().mostFrequent([5, 6, 5, 6]), 5)',
+  'road-to-easy'
+),
+
+-- 29. Contains Pair Sum
+(
+  'Contains Pair Sum', 'rte-29-contains-pair-sum',
+  'Write a function that returns `True` if two different numbers in `arr` add up to `target`, and `False` otherwise.',
+  7, 'As you loop, calculate `needed = target - num`. If `needed` has been seen before, return True. Otherwise store `num`.',
+  'class Solution:
+    def containsPairSum(self, arr: list[int], target: int) -> bool:
+        seen = set()
+        for num in arr:
+            needed = target - num
+            if needed in seen:
+                return True
+            seen.add(num)
+        return False',
+  'class Solution:
+    def containsPairSum(self, arr: list[int], target: int) -> bool:
+        # your code here
+        pass',
+  'describe("Contains Pair Sum")
+it("should return True when a pair exists")
+Test.assert_equals(Solution().containsPairSum([1, 2, 4, 7], 6), True)
+it("should return False when no pair exists")
+Test.assert_equals(Solution().containsPairSum([1, 2, 3], 10), False)',
+  'road-to-easy'
+),
+
+-- 30. Two Sum Indices
+(
+  'Two Sum Indices', 'rte-30-two-sum-indices',
+  'Given a list of integers `nums` and an integer `target`, return the indices of the two numbers that add up to `target`. You may assume there is exactly one answer and you cannot use the same element twice.',
+  7, 'Use a dictionary to map numbers to indices. For each number, check whether `target - num` is already in the dictionary.',
+  'class Solution:
+    def twoSum(self, nums: list[int], target: int) -> list[int]:
+        seen = {}
+        for i in range(len(nums)):
+            needed = target - nums[i]
+            if needed in seen:
+                return [seen[needed], i]
+            seen[nums[i]] = i
+        return []',
+  'class Solution:
+    def twoSum(self, nums: list[int], target: int) -> list[int]:
+        # your code here
+        pass',
+  'describe("Two Sum Indices")
+it("should return [0, 1] for the classic example")
+Test.assert_equals(Solution().twoSum([2, 7, 11, 15], 9), [0, 1])
+it("should return [1, 2] when the answer is in the middle")
+Test.assert_equals(Solution().twoSum([3, 2, 4], 6), [1, 2])',
+  'road-to-easy'
+)
+ON CONFLICT (slug) DO UPDATE SET
+  title = EXCLUDED.title,
+  description = EXCLUDED.description,
+  difficulty = EXCLUDED.difficulty,
+  hint = EXCLUDED.hint,
+  solution = EXCLUDED.solution,
+  initial_code = EXCLUDED.initial_code,
+  test_cases = EXCLUDED.test_cases,
+  module = EXCLUDED.module;
