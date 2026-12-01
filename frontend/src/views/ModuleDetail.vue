@@ -54,7 +54,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { ChevronDownIcon } from 'lucide-vue-next'
-import { supabase } from '../supabase'
+import { getKatasByModule } from '../data/katas'
 import Modal from '../components/Modal.vue'
 
 const route = useRoute()
@@ -117,17 +117,7 @@ onMounted(async () => {
     moduleInfo.value = { title: 'IBM Interview Prep', subtitle: 'Real interview questions sourced from IBM technical assessments.' }
   }
 
-  const { data, error } = await supabase
-    .from('katas')
-    .select('*')
-    .eq('module', route.params.id)
-    .order('created_at', { ascending: true })
-  
-  if (error) {
-    console.error('Error fetching katas:', error)
-  } else {
-    katas.value = data
-  }
+  katas.value = getKatasByModule(moduleId)
   loading.value = false
 })
 
