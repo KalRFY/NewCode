@@ -80,6 +80,7 @@ import confetti from 'canvas-confetti'
 import { marked } from 'marked'
 import Modal from '../components/Modal.vue'
 import { supabase } from '../supabase'
+import { getKataBySlug } from '../data/katas'
 
 const modalState = ref({
   isOpen: false,
@@ -130,20 +131,16 @@ const renderedDescription = computed(() => marked.parse(kata.value.description |
 onMounted(async () => {
   const slug = route.params.id
 
-  const { data, error } = await supabase
-    .from('katas')
-    .select('*')
-    .eq('slug', slug)
-    .single()
+  const data = getKataBySlug(slug)
 
   if (data) {
-    kata.value = { id: data.id, title: data.title, description: data.description }
+    kata.value = { slug: data.slug, title: data.title, description: data.description }
     code.value = data.initial_code
     tests.value = data.test_cases
     currentHint.value = data.hint
     currentSolution.value = data.solution
   } else {
-    console.error('Error fetching kata:', error)
+    console.error('Kata not found:', slug)
     kata.value = { title: 'Unknown Problem', description: 'Could not find the problem details.' }
     code.value = 'function solution() {\n  \n}'
     tests.value = '// Add your tests here'
@@ -228,13 +225,21 @@ const attempt = async () => {
 
     // Record in history
     const { data: { user } } = await supabase.auth.getUser();
-    if (user) {
+    // Soal sekarang ada di frontend, tapi riwayat progres tetap disimpan di
+    // Supabase. Cari ID soal di database berdasarkan slug saat menyimpan.
+    const { data: kataRow } = user
+      ? await supabase.from('katas').select('id').eq('slug', kata.value.slug).maybeSingle()
+      : { data: null }
+
+    if (user && !kataRow) {
+      showModal("Success!", "All tests passed! 🎉\n\n(Progress could not be saved because this problem is not in the database yet.)", false);
+    } else if (user) {
       const { error } = await supabase
         .from('user_katas')
         .upsert(
           {
             user_id: user.id,
-            kata_id: kata.value.id,
+            kata_id: kataRow.id,
             status: 'solved',
             submitted_code: code.value,
             completed_at: new Date().toISOString()

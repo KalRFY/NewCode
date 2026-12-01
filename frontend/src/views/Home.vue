@@ -148,9 +148,9 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { supabase } from '../supabase'
+import { katas } from '../data/katas'
 import { 
   TargetIcon, SlidersIcon, ChevronDownIcon, CodeIcon, FlameIcon, 
   SearchIcon, ZapIcon, SkipForwardIcon, CrownIcon, UsersIcon, 
@@ -163,47 +163,18 @@ const selectedLanguage = ref('python')
 const selectedFocus = ref('rank-up')
 const searchQuery = ref('')
 
-const suggestedKata = ref({
-  id: '1',
-  title: 'Decode the Morse code',
-  difficulty: '6',
-  description: 'In this kata you have to write a simple Morse code decoder. While the Morse code is now mostly superseded by voice and digital data communication channels, it still has its use in algorithmic thinking and patterns.'
-})
-
-// Fetch dynamis from Supabase if table has data
-const fetchSuggestedKata = async () => {
-  try {
-    const { data, error } = await supabase
-      .from('katas')
-      .select('*')
-      .limit(1)
-    
-    if (data && data.length > 0) {
-      suggestedKata.value = data[0]
-    }
-  } catch (err) {
-    console.error('Error fetching from Supabase, utilizing premium fallback local state:', err)
-  }
-}
-
-onMounted(() => {
-  fetchSuggestedKata()
-})
+// Soal yang disarankan diambil dari data lokal di frontend
+const suggestedIndex = ref(0)
+const suggestedKata = computed(() => katas[suggestedIndex.value] || null)
 
 const trainSuggested = () => {
   if (suggestedKata.value) {
-    router.push('/kata/' + suggestedKata.value.id)
+    router.push('/kata/' + suggestedKata.value.slug)
   }
 }
 
 const skipSuggested = () => {
-  // Simulate next kata fetch
-  suggestedKata.value = {
-    id: '2',
-    title: 'Multiply',
-    difficulty: '8',
-    description: 'This code does not execute properly. Try to figure out why and make the calculation correct.'
-  }
+  suggestedIndex.value = (suggestedIndex.value + 1) % katas.length
 }
 </script>
 
