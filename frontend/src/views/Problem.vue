@@ -3,7 +3,70 @@
     <Modal :isOpen="modalState.isOpen" :title="modalState.title" :message="modalState.message"
       :isCode="modalState.isCode" @close="closeModal" />
 
-    <splitpanes class="default-theme theme-dark-splitpanes">
+    <!-- ===== Mobile: satu panel per tab + tombol aksi di bawah ===== -->
+    <div v-if="isMobile" class="mobile-problem">
+      <div class="m-tabs" role="tablist">
+        <button
+          v-for="t in mobileTabs"
+          :key="t.id"
+          class="m-tab"
+          :class="{ active: mobileTab === t.id }"
+          role="tab"
+          @click="mobileTab = t.id"
+        >
+          {{ t.label }}
+          <span v-if="t.id === 'output' && hasNewOutput" class="m-dot"></span>
+        </button>
+        <span class="m-tab-indicator" :style="indicatorStyle"></span>
+      </div>
+
+      <div class="m-panel">
+        <transition name="m-fade" mode="out-in">
+          <div v-if="mobileTab === 'problem'" key="problem" class="m-scroll">
+            <h2 class="m-title">{{ kata.title }}</h2>
+            <div class="markdown-content" v-html="renderedDescription"></div>
+            <div class="m-help">
+              <button class="btn btn-outline" @click="showHint">Hint</button>
+              <button class="btn btn-outline" @click="showSolution">Solution</button>
+              <button class="btn btn-primary" @click="mobileTab = 'code'">Start Coding →</button>
+            </div>
+          </div>
+
+          <div v-else-if="mobileTab === 'code'" key="code" class="m-editor">
+            <div class="editor-header">
+              <span>Solution</span>
+              <select class="select-lang" v-model="selectedLang">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+              </select>
+            </div>
+            <div class="editor-container">
+              <vue-monaco-editor v-model:value="code" :language="selectedLang" :options="MOBILE_EDITOR_OPTIONS" />
+            </div>
+          </div>
+
+          <div v-else-if="mobileTab === 'tests'" key="tests" class="m-editor">
+            <div class="editor-header"><span>Sample Tests</span></div>
+            <div class="editor-container">
+              <vue-monaco-editor v-model:value="tests" language="javascript" :options="MOBILE_EDITOR_OPTIONS" />
+            </div>
+          </div>
+
+          <div v-else key="output" class="m-scroll">
+            <div v-if="isRunning" class="m-running"><span class="m-spinner"></span> Running your code...</div>
+            <pre v-else class="execution-output">{{ executionOutput || 'Tap Test to run your code and see the result here.' }}</pre>
+          </div>
+        </transition>
+      </div>
+
+      <div class="m-actions">
+        <button class="btn btn-outline" :disabled="isRunning" @click="runTests">Test</button>
+        <button class="btn btn-success" :disabled="isRunning" @click="attempt">Attempt</button>
+      </div>
+    </div>
+
+    <!-- ===== Desktop: panel yang bisa di-resize ===== -->
+    <splitpanes v-else class="default-theme theme-dark-splitpanes">
       <!-- Left Panel: Instructions -->
       <pane min-size="20" size="40">
         <div class="panel instructions-panel w-full h-full">
@@ -18,8 +81,8 @@
               <h2>{{ kata.title }}</h2>
               <div class="markdown-content" v-html="renderedDescription"></div>
               <div class="action-buttons">
-                <button class="btn btn-primary" @click="showHint">Show Hint</button>
-                <button class="btn btn-primary" @click="showSolution">View Solution</button>
+                <button class="btn btn-outline" @click="showHint">Show Hint</button>
+                <button class="btn btn-outline" @click="showSolution">View Solution</button>
               </div>
             </template>
             <template v-else>
@@ -55,8 +118,8 @@
               <div class="tests-header">
                 <span>Sample Tests</span>
                 <div class="tests-actions">
-                  <button class="btn btn-primary" @click="runTests">TEST</button>
-                  <button class="btn btn-success" @click="attempt">ATTEMPT</button>
+                  <button class="btn btn-outline" :disabled="isRunning" @click="runTests">TEST</button>
+                  <button class="btn btn-success" :disabled="isRunning" @click="attempt">ATTEMPT</button>
                 </div>
               </div>
               <div class="tests-editor-container">
@@ -71,7 +134,7 @@
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { VueMonacoEditor } from '@guolao/vue-monaco-editor'
 import { Splitpanes, Pane } from 'splitpanes'
@@ -96,6 +159,28 @@ const closeModal = () => {
   modalState.value.isOpen = false
 }
 
+// ===== Mobile layout =====
+const mobileQuery = window.matchMedia('(max-width: 768px)')
+const isMobile = ref(mobileQuery.matches)
+const onMediaChange = (e) => { isMobile.value = e.matches }
+mobileQuery.addEventListener('change', onMediaChange)
+onBeforeUnmount(() => mobileQuery.removeEventListener('change', onMediaChange))
+
+const mobileTabs = [
+  { id: 'problem', label: 'Problem' },
+  { id: 'code', label: 'Code' },
+  { id: 'tests', label: 'Tests' },
+  { id: 'output', label: 'Output' }
+]
+const mobileTab = ref('problem')
+const hasNewOutput = ref(false)
+const isRunning = ref(false)
+const indicatorStyle = computed(() => {
+  const i = mobileTabs.findIndex((t) => t.id === mobileTab.value)
+  return { transform: `translateX(${i * 100}%)`, width: `${100 / mobileTabs.length}%` }
+})
+watch(mobileTab, (tab) => { if (tab === 'output') hasNewOutput.value = false })
+
 const MONACO_EDITOR_OPTIONS = {
   automaticLayout: true,
   formatOnType: true,
@@ -104,6 +189,18 @@ const MONACO_EDITOR_OPTIONS = {
   theme: 'vs-dark',
   fontSize: 14,
   fontFamily: 'JetBrains Mono, monospace'
+}
+
+const MOBILE_EDITOR_OPTIONS = {
+  ...MONACO_EDITOR_OPTIONS,
+  fontSize: 13,
+  wordWrap: 'on',
+  lineNumbersMinChars: 2,
+  folding: false,
+  glyphMargin: false,
+  lineDecorationsWidth: 6,
+  scrollBeyondLastLine: false,
+  padding: { top: 10, bottom: 10 }
 }
 
 const route = useRoute()
@@ -202,16 +299,24 @@ function it(name, fn) { console.log("  Test: " + name); fn(); }
 
 const runTests = async () => {
   activeTab.value = 'output';
+  mobileTab.value = 'output';
+  isRunning.value = true;
   executionOutput.value = 'Running code...';
   const output = await executeCode();
   executionOutput.value = output;
+  isRunning.value = false;
+  hasNewOutput.value = mobileTab.value !== 'output';
 }
 
 const attempt = async () => {
   activeTab.value = 'output';
+  mobileTab.value = 'output';
+  isRunning.value = true;
   executionOutput.value = 'Running attempt...';
   const output = await executeCode();
   executionOutput.value = output;
+  isRunning.value = false;
+  hasNewOutput.value = mobileTab.value !== 'output';
   
   if (output.includes("❌")) {
     // Tests failed, user can see output in the tab.
@@ -542,5 +647,120 @@ const showSolution = () => { showModal("Solution", currentSolution.value || "No 
   margin: 0;
   height: 100%;
   border: 1px solid var(--border-color);
+}
+
+/* ===== Mobile problem layout ===== */
+.mobile-problem {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-dark);
+}
+.m-tabs {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-color);
+}
+.m-tab {
+  flex: 1;
+  height: 46px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+  transition: color 0.2s ease;
+}
+.m-tab.active {
+  color: var(--text-main);
+}
+.m-dot {
+  position: absolute;
+  top: 12px;
+  margin-left: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-gold);
+  box-shadow: 0 0 8px var(--accent-gold);
+}
+.m-tab-indicator {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--accent-gold);
+  transition: transform 0.25s var(--ease-out);
+}
+.m-panel {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.m-scroll {
+  height: 100%;
+  overflow-y: auto;
+  padding: 18px 16px 24px;
+}
+.m-title {
+  margin: 0 0 14px;
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+.m-help {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 24px;
+}
+.m-help .btn-primary {
+  grid-column: 1 / -1;
+}
+.m-editor {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.m-running {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  padding: 8px 0;
+}
+.m-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--border-hover);
+  border-top-color: var(--accent-gold);
+  border-radius: 50%;
+  animation: m-spin 0.8s linear infinite;
+}
+@keyframes m-spin { to { transform: rotate(360deg); } }
+.m-actions {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
+  padding: 10px 16px calc(10px + var(--safe-bottom));
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-color);
+}
+.m-fade-enter-active,
+.m-fade-leave-active {
+  transition: opacity 0.15s ease;
+}
+.m-fade-enter-from,
+.m-fade-leave-to {
+  opacity: 0;
+}
+.mobile-problem .execution-output {
+  height: auto;
+  min-height: 120px;
 }
 </style>

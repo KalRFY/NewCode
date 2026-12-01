@@ -8,7 +8,7 @@
       
       <div class="tracks-grid">
         <!-- Python Track -->
-        <div class="track-card">
+        <div class="track-card reveal">
           <div class="track-header">
             <div class="lang-icon python-icon">Py</div>
             <div class="track-title-wrapper">
@@ -30,14 +30,14 @@
               </ul>
             </div>
           </div>
-          <div class="track-footer" style="display: flex; gap: 12px;">
-            <button class="btn w-full" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-main);" @click="$router.push('/learn/python-basics')">Basics</button>
+          <div class="track-footer">
+            <button class="btn btn-outline w-full" @click="$router.push('/learn/python-basics')">Cheatsheet</button>
             <button class="btn btn-primary w-full" @click="startCourse('python')">Start Learning</button>
           </div>
         </div>
         
         <!-- JavaScript Track -->
-        <div class="track-card">
+        <div class="track-card reveal">
           <div class="track-header">
             <div class="lang-icon js-icon">JS</div>
             <div class="track-title-wrapper">
@@ -59,14 +59,13 @@
               </ul>
             </div>
           </div>
-          <div class="track-footer" style="display: flex; gap: 12px;">
-            <button class="btn w-full" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-main);" @click="$router.push('/learn/javascript-basics')">Basics</button>
+          <div class="track-footer">
             <button class="btn btn-primary w-full" @click="startCourse('javascript')">Start Learning</button>
           </div>
         </div>
 
         <!-- Node.js Track -->
-        <div class="track-card">
+        <div class="track-card reveal">
           <div class="track-header">
             <div class="lang-icon node-icon">Nd</div>
             <div class="track-title-wrapper">
@@ -88,8 +87,7 @@
               </ul>
             </div>
           </div>
-          <div class="track-footer" style="display: flex; gap: 12px;">
-            <button class="btn w-full" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-main);" @click="$router.push('/learn/nodejs-basics')">Basics</button>
+          <div class="track-footer">
             <button class="btn btn-primary w-full" @click="startCourse('nodejs')">Start Learning</button>
           </div>
         </div>
@@ -104,12 +102,12 @@ import { useRouter } from 'vue-router'
 const router = useRouter()
 
 const startCourse = (lang) => {
-  if (lang === 'python') {
-    router.push('/learn/python')
-    return
+  const routes = {
+    python: '/learn/python',
+    javascript: '/learn/javascript-basics',
+    nodejs: '/learn/nodejs-basics'
   }
-
-  alert(`Navigating to ${lang} course... (Module system coming soon)`)
+  router.push(routes[lang] || '/learn')
 }
 </script>
 
@@ -145,7 +143,7 @@ const startCourse = (lang) => {
 
 .tracks-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 30px;
 }
 
@@ -280,5 +278,60 @@ const startCourse = (lang) => {
 
 .w-full {
   width: 100%;
+}
+
+.track-footer {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+.track-card {
+  border-radius: var(--radius-lg);
+}
+.track-card:nth-child(2) { animation-delay: 60ms; }
+.track-card:nth-child(3) { animation-delay: 120ms; }
+.track-card:nth-child(4) { animation-delay: 180ms; }
+.track-card:nth-child(5) { animation-delay: 240ms; }
+.track-card:active { transform: scale(0.99); }
+
+@media (max-width: 768px) {
+  .learn-page {
+    padding: 20px var(--page-pad) 32px;
+    height: auto;
+    overflow: visible;
+  }
+  .header-section {
+    margin-bottom: 22px;
+  }
+  .header-section h1 {
+    font-size: 1.65rem;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .tracks-grid {
+    gap: 16px;
+  }
+  .track-card {
+    padding: 18px;
+  }
+  .track-card:hover {
+    transform: none;
+  }
+  .track-header {
+    margin-bottom: 14px;
+  }
+  .lang-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 1.15rem;
+  }
+  .track-title-wrapper h3 {
+    font-size: 1.1rem;
+  }
+  .desc {
+    font-size: 0.9rem;
+  }
 }
 </style>

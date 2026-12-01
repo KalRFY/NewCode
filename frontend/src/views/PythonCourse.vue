@@ -33,6 +33,12 @@
         </div>
       </div>
 
+      <!-- Progress bar ringkas (khusus mobile) -->
+      <div class="mobile-progress">
+        <div class="mp-track"><div class="mp-fill" :style="{ width: progressPercent + '%' }"></div></div>
+        <span class="mp-label">{{ answeredCount }}/{{ totalQuestions }}</span>
+      </div>
+
       <!-- Module Navigation -->
       <nav class="lesson-nav" aria-label="Python lessons">
         <a
@@ -41,7 +47,7 @@
           :href="`#${lesson.id}`"
           class="lesson-link"
           :class="{ active: activeModule === lesson.id, completed: isModuleCompleted(lesson) }"
-          @click="activeModule = lesson.id"
+          @click.prevent="openModule(lesson.id)"
         >
           <span class="link-index">{{ idx + 1 }}</span>
           <span class="link-text">{{ lesson.title }}</span>
@@ -195,13 +201,35 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { pythonLessons } from '../data/pythonLessons'
 
 const storageKey = 'scroll-of-knowledge-python-answers'
 const selectedAnswers = ref({})
 const activeModule = ref(pythonLessons[0]?.id || '')
 const copiedId = ref(null)
+
+// Geser chip topik aktif ke tengah (tanpa mengganggu scroll halaman)
+const centerActiveChip = () => {
+  const nav = document.querySelector('.lesson-nav')
+  const chip = nav?.querySelector('.lesson-link.active')
+  if (!nav || !chip || nav.scrollWidth <= nav.clientWidth) return
+  const navRect = nav.getBoundingClientRect()
+  const chipRect = chip.getBoundingClientRect()
+  nav.scrollTo({
+    left: nav.scrollLeft + (chipRect.left - navRect.left) - (navRect.width - chipRect.width) / 2,
+    behavior: 'smooth'
+  })
+}
+
+// Buka modul dari navigasi: buka accordion lalu gulir ke modul tsb
+const openModule = (id) => {
+  activeModule.value = id
+  nextTick(() => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    centerActiveChip()
+  })
+}
 
 const toggleModule = (id) => {
   activeModule.value = activeModule.value === id ? '' : id
@@ -975,5 +1003,94 @@ const copyCode = (code) => {
   .options-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.mobile-progress { display: none; }
+
+@media (max-width: 768px) {
+  .python-course-page {
+    position: static;
+    display: block;
+    overflow: visible;
+    min-height: 100%;
+  }
+  .course-sidebar {
+    display: flex !important;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 10px 0 !important;
+    gap: 10px !important;
+    overflow: visible;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-panel);
+  }
+  .sidebar-header,
+  .progress-ring-box { display: none; }
+  .mobile-progress {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 var(--page-pad);
+  }
+  .mp-track {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bg-panel-light);
+    overflow: hidden;
+  }
+  .mp-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent-gold), var(--accent-green));
+    transition: width 0.4s var(--ease-out);
+  }
+  .mp-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+  .lesson-nav {
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 var(--page-pad);
+    scrollbar-width: none;
+  }
+  .lesson-nav::-webkit-scrollbar { display: none; }
+  .lesson-link {
+    flex-shrink: 0;
+    padding: 7px 12px 7px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-panel-light);
+    gap: 8px;
+  }
+  .lesson-link.active {
+    border: 1px solid rgba(251, 192, 45, 0.6);
+  }
+  .link-index { border-radius: 50%; }
+  .link-text { overflow: visible; }
+  .course-main {
+    overflow: visible;
+    padding: 16px var(--page-pad) 24px !important;
+    gap: 14px;
+  }
+  .hero-banner { padding: 18px !important; gap: 16px; }
+  .hero-content h2 { font-size: 1.25rem; }
+  .hero-content p { font-size: 0.88rem; }
+  .stat-card { padding: 10px 6px !important; }
+  .lesson-card { scroll-margin-top: 104px; }
+  .lesson-header { padding: 16px !important; gap: 10px; }
+  .lesson-header h2 { font-size: 1.1rem; }
+  .quiz-block, .explanation-panel { padding: 16px !important; }
+  .option-btn { min-height: 48px; }
+}
+
+@media (max-width: 1024px) {
+  .lesson-columns { grid-template-columns: minmax(0, 1fr) !important; }
+  .lesson-columns > * { min-width: 0; }
 }
 </style>
