@@ -1,36 +1,46 @@
 <template>
-  <div class="sidebar">
-    <div class="logo">
+  <nav class="sidebar" aria-label="Navigasi utama">
+    <router-link to="/" class="logo" aria-label="Beranda">
       <div class="logo-icon">C<span>S</span></div>
-    </div>
+    </router-link>
     <div class="nav-items">
-      <router-link to="/" class="nav-item" title="Dojo Arena">
-        <SwordsIcon class="icon" />
-        <div class="indicator"></div>
-      </router-link>
-      <router-link to="/learn" class="nav-item" title="Scrolls of Knowledge">
-        <ScrollIcon class="icon" />
-        <div class="indicator"></div>
-      </router-link>
-      <router-link to="/modules" class="nav-item" title="Learning Modules">
-        <LibraryIcon class="icon" />
-        <div class="indicator"></div>
-      </router-link>
-      <router-link to="/profile" class="nav-item" title="Warrior Profile">
-        <ShieldIcon class="icon" />
+      <router-link
+        v-for="item in items"
+        :key="item.to"
+        :to="item.to"
+        class="nav-item"
+        :class="{ active: isActive(item) }"
+        :title="item.title"
+      >
+        <component :is="item.icon" class="icon" />
+        <span class="nav-label">{{ item.label }}</span>
         <div class="indicator"></div>
       </router-link>
     </div>
-  </div>
+  </nav>
 </template>
 
 <script setup>
+import { useRoute } from 'vue-router'
 import { SwordsIcon, ShieldIcon, ScrollIcon, LibraryIcon } from 'lucide-vue-next'
+
+const route = useRoute()
+
+const items = [
+  { to: '/', label: 'Home', title: 'Dojo Arena', icon: SwordsIcon, match: ['/', '/kata'] },
+  { to: '/learn', label: 'Learn', title: 'Scrolls of Knowledge', icon: ScrollIcon, match: ['/learn'] },
+  { to: '/modules', label: 'Modules', title: 'Learning Modules', icon: LibraryIcon, match: ['/modules'] },
+  { to: '/profile', label: 'Profile', title: 'Warrior Profile', icon: ShieldIcon, match: ['/profile'] }
+]
+
+const isActive = (item) =>
+  item.match.some((m) => (m === '/' ? route.path === '/' : route.path.startsWith(m)))
 </script>
 
 <style scoped>
 .sidebar {
   width: 72px;
+  flex-shrink: 0;
   background-color: var(--bg-panel);
   border-right: 1px solid var(--border-color);
   display: flex;
@@ -41,6 +51,7 @@ import { SwordsIcon, ShieldIcon, ScrollIcon, LibraryIcon } from 'lucide-vue-next
 }
 .logo {
   margin-bottom: 40px;
+  text-decoration: none;
 }
 .logo-icon {
   width: 44px;
@@ -53,16 +64,14 @@ import { SwordsIcon, ShieldIcon, ScrollIcon, LibraryIcon } from 'lucide-vue-next
   font-weight: 800;
   font-size: 1.25rem;
   border-radius: 12px;
-  cursor: pointer;
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
   transition: all 0.3s ease;
-  position: relative;
   letter-spacing: -1px;
 }
 .logo-icon span {
   color: var(--accent-gold);
 }
-.logo-icon:hover {
+.logo:hover .logo-icon {
   transform: rotate(-5deg) scale(1.05);
   box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
 }
@@ -74,11 +83,13 @@ import { SwordsIcon, ShieldIcon, ScrollIcon, LibraryIcon } from 'lucide-vue-next
 }
 .nav-item {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   color: var(--text-muted);
   text-decoration: none;
-  height: 48px;
+  height: 56px;
   width: 100%;
   position: relative;
   transition: color 0.2s ease;
@@ -88,13 +99,18 @@ import { SwordsIcon, ShieldIcon, ScrollIcon, LibraryIcon } from 'lucide-vue-next
   height: 20px;
   transition: transform 0.2s ease;
 }
+.nav-label {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
 .nav-item:hover {
   color: var(--text-main);
 }
 .nav-item:hover .icon {
   transform: scale(1.1);
 }
-.nav-item.router-link-active {
+.nav-item.active {
   color: var(--accent-gold);
 }
 .indicator {
@@ -110,9 +126,64 @@ import { SwordsIcon, ShieldIcon, ScrollIcon, LibraryIcon } from 'lucide-vue-next
   transform: scaleY(0.3);
   transition: all 0.2s ease;
 }
-.nav-item.router-link-active .indicator {
+.nav-item.active .indicator {
   opacity: 1;
   transform: scaleY(1);
   box-shadow: -2px 0 8px var(--accent-gold);
+}
+
+/* ===== Mobile: jadi navigasi bawah ===== */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: calc(var(--bottomnav-h) + var(--safe-bottom));
+    padding: 0 8px var(--safe-bottom);
+    flex-direction: row;
+    border-right: none;
+    border-top: 1px solid var(--border-color);
+    background-color: rgba(20, 20, 22, 0.97);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: transform 0.25s var(--ease-out);
+  }
+  .logo {
+    display: none;
+  }
+  .nav-items {
+    flex-direction: row;
+    gap: 0;
+    height: 100%;
+  }
+  .nav-item {
+    flex: 1;
+    height: 100%;
+  }
+  .nav-label {
+    font-size: 0.68rem;
+  }
+  .icon {
+    width: 22px;
+    height: 22px;
+  }
+  .nav-item.active .icon {
+    transform: translateY(-1px);
+  }
+  .indicator {
+    top: 0;
+    right: auto;
+    left: 30%;
+    width: 40%;
+    height: 3px;
+    border-radius: 0 0 4px 4px;
+    transform: scaleX(0.3);
+  }
+  .nav-item.active .indicator {
+    transform: scaleX(1);
+    box-shadow: 0 2px 8px var(--accent-gold);
+  }
 }
 </style>

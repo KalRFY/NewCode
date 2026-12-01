@@ -1,4 +1,5 @@
 <template>
+  <Teleport to="body">
   <Transition name="modal">
     <div v-if="isOpen" class="modal-overlay" @click.self="close">
       <div class="modal-content auth-card">
@@ -59,6 +60,7 @@
       </div>
     </div>
   </Transition>
+  </Teleport>
 </template>
 
 <script setup>
@@ -346,5 +348,41 @@ const handleSubmit = async () => {
 @keyframes modal-pop {
   0% { transform: scale(0.95) translateY(10px); opacity: 0; }
   100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+/* Mobile: tampil sebagai bottom sheet */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@media (max-width: 768px) {
+  .modal-overlay {
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+  }
+  .modal-content {
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    padding-bottom: var(--safe-bottom);
+    animation: sheet-up 0.3s var(--ease-out);
+    overflow-y: auto;
+  }
+  .modal-content::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-hover);
+    margin: 10px auto 0;
+  }
+  .form-group input { font-size: 16px; }
+  .modal-header { padding: 16px 20px 8px; }
+  .modal-body { padding: 0 20px 24px; }
 }
 </style>

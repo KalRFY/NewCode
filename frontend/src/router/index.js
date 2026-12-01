@@ -16,54 +16,68 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
+      meta: { title: 'Dojo Arena' },
       component: Home
     },
     {
       path: '/kata/:id',
       name: 'problem',
+      meta: { title: 'Kata Training', back: '/modules', focus: true },
       component: Problem
     },
     {
       path: '/profile',
       name: 'profile',
+      meta: { title: 'Profile' },
       component: Profile
     },
     {
       path: '/learn',
       name: 'learn',
+      meta: { title: 'Language Tracks' },
       component: Learn
     },
     {
       path: '/learn/python',
       name: 'python-course',
+      meta: { title: 'Python Course', back: '/learn' },
       component: PythonCourse
     },
     {
       path: '/learn/python-basics',
       name: 'python-basics',
+      meta: { title: 'Python Basics', back: '/learn' },
       component: PythonBasics
     },
     {
       path: '/learn/javascript-basics',
       name: 'javascript-basics',
+      meta: { title: 'JavaScript Basics', back: '/learn' },
       component: JavaScriptBasics
     },
     {
       path: '/learn/nodejs-basics',
       name: 'nodejs-basics',
+      meta: { title: 'Node.js Basics', back: '/learn' },
       component: NodeJsBasics
     },
     {
       path: '/modules',
       name: 'modules',
+      meta: { title: 'Learning Modules' },
       component: Modules
     },
     {
       path: '/modules/:id',
       name: 'module-detail',
+      meta: { title: 'Module', back: '/modules' },
       component: ModuleDetail
     }
   ]
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} · NewCode` : 'NewCode'
 })
 
 export default router

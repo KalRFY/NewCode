@@ -1,4 +1,5 @@
 <template>
+  <Teleport to="body">
   <Transition name="modal">
     <div v-if="isOpen" class="modal-overlay" @click.self="close">
       <div class="modal-content">
@@ -16,6 +17,7 @@
       </div>
     </div>
   </Transition>
+  </Teleport>
 </template>
 
 <script setup>
@@ -143,5 +145,40 @@ const close = () => {
 .modal-leave-to {
   opacity: 0;
   transform: scale(0.97) translateY(-10px);
+}
+
+/* Mobile: tampil sebagai bottom sheet */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+@media (max-width: 768px) {
+  .modal-overlay {
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+  }
+  .modal-content {
+    width: 100%;
+    max-width: none;
+    max-height: 88dvh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    padding-bottom: var(--safe-bottom);
+    animation: sheet-up 0.3s var(--ease-out);
+    overflow-y: auto;
+  }
+  .modal-content::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border-hover);
+    margin: 10px auto 0;
+  }
+  .modal-header { padding: 12px 18px; }
+  .modal-body { padding: 18px; }
 }
 </style>

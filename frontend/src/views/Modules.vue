@@ -8,7 +8,7 @@
       
       <div class="tracks-grid">
         <!-- Blind 75 Module -->
-        <div class="track-card">
+        <div class="track-card reveal">
           <div class="track-header">
             <div class="lang-icon blind-icon">75</div>
             <div class="track-title-wrapper">
@@ -36,7 +36,7 @@
         </div>
         
         <!-- Road to Easy Module -->
-        <div class="track-card">
+        <div class="track-card reveal">
           <div class="track-header">
             <div class="lang-icon ds-icon">E</div>
             <div class="track-title-wrapper">
@@ -64,7 +64,7 @@
         </div>
         
         <!-- GoTo Module -->
-        <div class="track-card">
+        <div class="track-card reveal">
           <div class="track-header">
             <div class="lang-icon" style="background: linear-gradient(135deg, #00aa5b, #008744); color: white;">G</div>
             <div class="track-title-wrapper">
@@ -90,7 +90,7 @@
         </div>
 
         <!-- Grab Module -->
-        <div class="track-card">
+        <div class="track-card reveal">
           <div class="track-header">
             <div class="lang-icon" style="background: linear-gradient(135deg, #00b14f, #009140); color: white;">Gr</div>
             <div class="track-title-wrapper">
@@ -116,7 +116,7 @@
         </div>
 
         <!-- IBM Module -->
-        <div class="track-card">
+        <div class="track-card reveal">
           <div class="track-header">
             <div class="lang-icon" style="background: linear-gradient(135deg, #0f62fe, #002d9c); color: white;">I</div>
             <div class="track-title-wrapper">
@@ -178,7 +178,7 @@
 
 .tracks-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 30px;
 }
 
@@ -318,4 +318,59 @@
   background: var(--accent-gold); color: #1e1e1e; border: none;
 }
 .btn-primary:hover { background: #facc15; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(250,204,21,0.2); }
+
+.track-footer {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+.track-card {
+  border-radius: var(--radius-lg);
+}
+.track-card:nth-child(2) { animation-delay: 60ms; }
+.track-card:nth-child(3) { animation-delay: 120ms; }
+.track-card:nth-child(4) { animation-delay: 180ms; }
+.track-card:nth-child(5) { animation-delay: 240ms; }
+.track-card:active { transform: scale(0.99); }
+
+@media (max-width: 768px) {
+  .modules-page {
+    padding: 20px var(--page-pad) 32px;
+    height: auto;
+    overflow: visible;
+  }
+  .header-section {
+    margin-bottom: 22px;
+  }
+  .header-section h1 {
+    font-size: 1.65rem;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+  .tracks-grid {
+    gap: 16px;
+  }
+  .track-card {
+    padding: 18px;
+  }
+  .track-card:hover {
+    transform: none;
+  }
+  .track-header {
+    margin-bottom: 14px;
+  }
+  .lang-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 1.15rem;
+  }
+  .track-title-wrapper h3 {
+    font-size: 1.1rem;
+  }
+  .desc {
+    font-size: 0.9rem;
+  }
+}
 </style>

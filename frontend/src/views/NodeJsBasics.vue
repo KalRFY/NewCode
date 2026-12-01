@@ -39,7 +39,7 @@
         </div>
       </section>
 
-      <section v-if="activeTopic" class="lesson-card">
+      <section v-if="activeTopic" :key="activeTopic.id" class="lesson-card reveal">
         <div class="lesson-header">
           <div class="lesson-header-left">
             <span class="lesson-eyebrow">{{ activeTopic.level || 'FUNDAMENTAL' }}</span>
@@ -69,12 +69,24 @@
           </div>
         </div>
       </section>
+      <!-- Navigasi topik sebelumnya / berikutnya -->
+      <nav v-if="activeTopic" class="topic-pager" aria-label="Topic navigation">
+        <button class="pager-btn" :disabled="activeIndex === 0" @click="goTopic(-1)">
+          <span class="pager-dir">← Previous</span>
+          <span class="pager-title">{{ topics[activeIndex - 1]?.title || 'Start' }}</span>
+        </button>
+        <span class="pager-pos">{{ activeIndex + 1 }} / {{ topics.length }}</span>
+        <button class="pager-btn next" :disabled="activeIndex === topics.length - 1" @click="goTopic(1)">
+          <span class="pager-dir">Next →</span>
+          <span class="pager-title">{{ topics[activeIndex + 1]?.title || 'Done' }}</span>
+        </button>
+      </nav>
     </main>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 const topics = [
   {
@@ -929,6 +941,33 @@ export async function getHistory(bookId = null) {
 
 const activeTopicId = ref(topics[0].id)
 const activeTopic = computed(() => topics.find(t => t.id === activeTopicId.value))
+const activeIndex = computed(() => topics.findIndex(t => t.id === activeTopicId.value))
+
+const goTopic = (step) => {
+  const next = topics[activeIndex.value + step]
+  if (next) activeTopicId.value = next.id
+}
+
+// Geser chip topik aktif ke tengah (tanpa mengganggu scroll halaman)
+const centerActiveChip = () => {
+  const nav = document.querySelector('.lesson-nav')
+  const chip = nav?.querySelector('.lesson-link.active')
+  if (!nav || !chip || nav.scrollWidth <= nav.clientWidth) return
+  const navRect = nav.getBoundingClientRect()
+  const chipRect = chip.getBoundingClientRect()
+  nav.scrollTo({
+    left: nav.scrollLeft + (chipRect.left - navRect.left) - (navRect.width - chipRect.width) / 2,
+    behavior: 'smooth'
+  })
+}
+
+// Saat topik berganti: geser chip aktif ke tengah & bawa konten ke atas
+watch(activeTopicId, () => {
+  nextTick(() => {
+    centerActiveChip()
+    document.querySelector('.lesson-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+})
 const copiedId = ref(null)
 
 const copyCode = (text) => {
@@ -1143,5 +1182,99 @@ const copyCode = (text) => {
     border-bottom: 1px solid var(--border-color);
     padding: 16px; gap: 16px;
   }
+}
+
+/* ========== Pager ========== */
+.topic-pager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.pager-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+.pager-btn.next { text-align: right; }
+.pager-btn:hover:not(:disabled) { border-color: var(--accent-gold); }
+.pager-btn:active:not(:disabled) { transform: scale(0.98); }
+.pager-btn:disabled { opacity: 0.35; cursor: default; }
+.pager-dir { font-size: 0.72rem; color: var(--accent-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.pager-title { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pager-pos { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+
+/* ========== Mobile: topik jadi chip geser di atas ========== */
+@media (max-width: 768px) {
+  .node-course-page {
+    position: static;
+    display: block;
+    overflow: visible;
+    min-height: 100%;
+  }
+  .course-sidebar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 10px 0 !important;
+    gap: 0 !important;
+    overflow: visible;
+    border-right: none;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-panel);
+  }
+  .sidebar-header { display: none; }
+  .lesson-nav {
+    flex-direction: row;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 0 var(--page-pad);
+    scrollbar-width: none;
+    scroll-padding: 0 var(--page-pad);
+  }
+  .lesson-nav::-webkit-scrollbar { display: none; }
+  .lesson-link {
+    flex-shrink: 0;
+    padding: 7px 12px 7px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-panel-light);
+    gap: 8px;
+  }
+  .lesson-link.active {
+    border: 1px solid rgba(251, 192, 45, 0.6);
+    border-left-width: 1px;
+  }
+  .link-index { width: 22px; height: 22px; border-radius: 50%; }
+  .link-text { overflow: visible; }
+  .course-main {
+    overflow: visible;
+    padding: 16px var(--page-pad) 24px;
+    gap: 16px;
+  }
+  .hero-banner { padding: 18px; gap: 12px; }
+  .hero-content h2 { font-size: 1.25rem; }
+  .hero-content p { font-size: 0.88rem; }
+  .lesson-card { scroll-margin-top: 64px; }
+  .lesson-header { padding: 16px 18px !important; }
+  .pager-title { font-size: 0.8rem; }
+  .pager-pos { display: none; }
+  .topic-pager { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 1024px) {
+  .lesson-columns { grid-template-columns: minmax(0, 1fr) !important; }
+  .lesson-columns > * { min-width: 0; }
 }
 </style>
