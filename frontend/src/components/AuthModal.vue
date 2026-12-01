@@ -298,7 +298,7 @@ const handleSubmit = async () => {
   padding: 12px;
   font-size: 0.95rem;
   background-color: var(--accent-gold);
-  color: #0c0c0e;
+  color: #fff;
   border: none;
   font-weight: 800;
 }

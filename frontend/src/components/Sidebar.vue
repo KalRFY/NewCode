@@ -116,5 +116,3 @@ import { SwordsIcon, ShieldIcon, ScrollIcon, LibraryIcon } from 'lucide-vue-next
   box-shadow: -2px 0 8px var(--accent-gold);
 }
 </style>
-
-
