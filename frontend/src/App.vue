@@ -1,5 +1,7 @@
 <template>
-  <div class="app-container" :class="{ 'focus-mode': route.meta.focus }">
+  <!-- Landing page tampil layar penuh, tanpa sidebar & header aplikasi -->
+  <router-view v-if="route.meta.landing" />
+  <div v-else class="app-container" :class="{ 'focus-mode': route.meta.focus }">
     <Sidebar />
     <div class="main-content">
       <TopNav />

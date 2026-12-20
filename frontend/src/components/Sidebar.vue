@@ -1,6 +1,6 @@
 <template>
   <nav class="sidebar" aria-label="Navigasi utama">
-    <router-link to="/" class="logo" aria-label="Beranda">
+    <router-link to="/" class="logo" aria-label="Halaman depan NewCode">
       <div class="logo-icon">C<span>S</span></div>
     </router-link>
     <div class="nav-items">
@@ -27,7 +27,7 @@ import { SwordsIcon, ShieldIcon, ScrollIcon, LibraryIcon } from 'lucide-vue-next
 const route = useRoute()
 
 const items = [
-  { to: '/', label: 'Home', title: 'Dojo Arena', icon: SwordsIcon, match: ['/', '/kata'] },
+  { to: '/dojo', label: 'Home', title: 'Dojo Arena', icon: SwordsIcon, match: ['/dojo', '/kata'] },
   { to: '/learn', label: 'Learn', title: 'Scrolls of Knowledge', icon: ScrollIcon, match: ['/learn'] },
   { to: '/modules', label: 'Modules', title: 'Learning Modules', icon: LibraryIcon, match: ['/modules'] },
   { to: '/profile', label: 'Profile', title: 'Warrior Profile', icon: ShieldIcon, match: ['/profile'] }

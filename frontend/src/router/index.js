@@ -15,6 +15,13 @@ const router = createRouter({
   routes: [
     {
       path: '/',
+      name: 'landing',
+      meta: { title: 'Belajar ngoding sampai lolos', landing: true },
+      // Dimuat terpisah supaya halaman aplikasi tidak ikut berat
+      component: () => import('../views/Landing.vue')
+    },
+    {
+      path: '/dojo',
       name: 'home',
       meta: { title: 'Dojo Arena' },
       component: Home
