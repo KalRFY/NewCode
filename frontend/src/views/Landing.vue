@@ -26,7 +26,25 @@
 
     <main class="content">
       <!-- ================= HERO: langit siang ================= -->
-      <section id="top" ref="secHero" class="sec hero">
+      <!-- ================= TERBANG TURUN: kamera dari atas atap → depan dojo ================= -->
+      <section id="top" ref="secFlight" class="sec flight" :class="{ 'is-mobile': isMobile }">
+        <div class="flight-pin">
+          <DojoWorld :progress="flightP" :mobile="isMobile" :reduce="reduce" />
+          <div class="world-scrim" aria-hidden="true" :style="{ opacity: scrimOpacity }"></div>
+          <div class="altimeter" aria-hidden="true" :class="{ on: flightP > (isMobile ? 0.5 : 0.3) }">
+            <div class="alt-track"><i :style="{ top: Math.min(flightP / 0.9, 1) * 100 + '%' }"></i></div>
+            <div class="alt-read"><strong>{{ altitudeText }}</strong><span>{{ flightP > 0.84 ? 'Tiba di dojo' : 'Turun ke dojo' }}</span></div>
+          </div>
+          <transition name="card">
+            <div v-if="flightP > 0.84" class="dojo-card">
+              <h2>Dojo Arena</h2>
+              <p>Tempat latihan harianmu. Kerjakan kata dari yang ringan sampai level interview, langsung di browser.</p>
+              <router-link to="/dojo" class="btn-white">Masuk dojo</router-link>
+            </div>
+          </transition>
+        </div>
+
+        <div class="hero">
         <div class="layer" aria-hidden="true">
           <div class="px" data-speed="0.25" style="left: 40%; top: 3%; width: 19%"><InkCloud name="a" class="bob slow" /></div>
           <div class="px" data-speed="0.4" style="right: 3%; top: 9%; width: 10%"><InkCloud name="small" class="bob" /></div>
@@ -75,33 +93,13 @@
           </div>
         </div>
 
-      </section>
-
-      <!-- ================= DOJO: pulau melayang di atas pegunungan ================= -->
-      <section id="dojo" ref="secIsland" class="sec island">
-        <div class="land px" data-speed="0.16" aria-hidden="true"><img src="/landing/landscape.svg" alt="" /></div>
-        <div class="altitude" aria-hidden="true">
-          <span class="alt-mark alt-top"><i></i>Kamu di sini · 8.000 m</span>
-          <span class="alt-mark alt-bot"><i></i>Dojo · 3.000 m</span>
         </div>
-        <div class="island-stage">
-          <div class="dojo-float">
-            <img class="dojo" src="/landing/dojo.webp" width="1449" height="981" alt="Dojo NewCode di pulau batu melayang, dengan gerbang torii merah, lentera batu, dan pohon sakura" decoding="async" />
-          </div>
-          <InkCloud name="small" class="ic ic-1 bob" />
-          <InkCloud name="c" class="ic ic-2 bob slower" />
-          <InkCloud name="a" class="ic ic-3 bob slow" />
-          <div class="dojo-card" data-reveal>
-            <h2>Dojo Arena</h2>
-            <p>Tempat latihan harianmu. Kerjakan kata dari yang ringan sampai level interview, langsung di browser.</p>
-            <router-link to="/dojo" class="btn-white">Masuk dojo</router-link>
-          </div>
-        </div>
-        <InkCloud name="sea" class="sea" />
+        <div class="flight-tail" aria-hidden="true"></div>
       </section>
 
       <!-- ================= KURSUS: di atas lautan awan ================= -->
       <section id="kursus" ref="secCourses" class="sec courses">
+        <InkCloud name="sea" class="sea" />
         <div class="layer" aria-hidden="true">
           <div class="px" data-speed="0.3" style="right: -4%; top: 8%; width: 24%"><InkCloud name="c" class="bob" /></div>
           <div class="px" data-speed="0.18" style="left: -5%; top: 64%; width: 22%; opacity: 0.85"><InkCloud name="a" class="bob slow" /></div>
@@ -236,11 +234,12 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import LandingNav from '../components/landing/LandingNav.vue'
 import FloatingEditor from '../components/landing/FloatingEditor.vue'
 import InkCloud from '../components/landing/InkCloud.vue'
+import DojoWorld from '../components/landing/DojoWorld.vue'
 import { katas } from '../data/katas'
 
 const scroller = ref(null)
-const secHero = ref(null)
-const secIsland = ref(null)
+const secFlight = ref(null)
+const flightP = ref(0)
 const secCourses = ref(null)
 const secRasi = ref(null)
 const secCara = ref(null)
@@ -253,6 +252,15 @@ const onMq = (e) => { isMobile.value = e.matches; measure() }
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 // garis bergetar hanya di layar besar: di HP dimatikan supaya hemat baterai
 const boil = computed(() => !reduce && !isMobile.value)
+
+// ketinggian turun dari 8.000 m ke 3.000 m mengikuti kamera
+const altitudeText = computed(() => {
+  const t = Math.min(flightP.value / 0.9, 1)
+  const e = t * t * (3 - 2 * t)
+  const m = Math.round((8000 - 5000 * e) / 50) * 50
+  return m.toLocaleString('id-ID') + ' m'
+})
+const scrimOpacity = computed(() => 1 - Math.min(flightP.value / 0.3, 1))
 
 // ---------- Data ----------
 const count = (m) => katas.filter((k) => k.module === m).length
@@ -304,7 +312,6 @@ const starsLarge = makeStars(22, '#ffffff')
 // ---------- Warna langit mengikuti scroll ----------
 const palettes = [
   ['#1782F2', '#3AA9FF', '#A4DEFF'], // siang terik
-  ['#1782F2', '#3AA9FF', '#BFE6FF'], // turun ke dojo
   ['#1277EA', '#3399F7', '#96D3FF'], // di atas awan
   ['#1E2A86', '#6A45B8', '#F0907E'], // senja
   ['#090D36', '#18125A', '#30206A'], // malam
@@ -315,12 +322,12 @@ const pal = palettes.map((p) => p.map(hex))
 const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t))
 const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t) }
 
-let starts = [0, 1, 2, 3, 4, 5]
+let starts = [0, 1, 2, 3, 4]
 let parallax = []
 let raf = 0
 
 const measure = () => {
-  const secs = [secHero, secIsland, secCourses, secRasi, secCara, secSpace].map((r) => r.value)
+  const secs = [secFlight, secCourses, secRasi, secCara, secSpace].map((r) => r.value)
   if (secs.some((s) => !s)) return
   starts = secs.map((s) => s.offsetTop)
   parallax = [...scroller.value.querySelectorAll('[data-speed]')].map((el) => ({
@@ -349,9 +356,16 @@ const update = () => {
   s.setProperty('--sky-top', c[0])
   s.setProperty('--sky-mid', c[1])
   s.setProperty('--sky-bot', c[2])
-  s.setProperty('--sun', (1 - smooth(1.7, 2.8, t)).toFixed(3))
-  s.setProperty('--stars', smooth(2.6, 3.8, t).toFixed(3))
-  s.setProperty('--nebula', smooth(3.8, 4.7, t).toFixed(3))
+  s.setProperty('--sun', (1 - smooth(0.7, 1.8, t)).toFixed(3))
+  s.setProperty('--stars', smooth(1.6, 2.8, t).toFixed(3))
+  s.setProperty('--nebula', smooth(2.8, 3.7, t).toFixed(3))
+  // progres kamera di section terbang (0 = melihat atap dari atas, 1 = depan dojo)
+  const fl = secFlight.value
+  if (fl) {
+    const span = Math.max(fl.offsetHeight - vh, 1)
+    const p = Math.min(Math.max((st - fl.offsetTop) / span, 0), 1)
+    if (Math.abs(p - flightP.value) > 0.0005) flightP.value = p
+  }
   scrolled.value = st > 40
   if (!reduce) {
     for (const p of parallax) {
@@ -596,10 +610,10 @@ onBeforeUnmount(() => {
 .features li { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: 13px; font-weight: 600; padding: 0 6px; }
 .features li + li { border-left: 1px solid rgba(255, 255, 255, 0.3); }
 .features svg { width: 24px; height: 24px; }
-.hero-stage { position: relative; height: 100%; min-height: 560px; display: flex; align-items: center; }
-.tower { position: absolute; width: 112%; left: -4%; bottom: -14%; pointer-events: none; }
-.editor { position: relative; z-index: 2; width: 100%; margin-top: -40px; }
-.tower-front { position: absolute; z-index: 3; width: 58%; left: -14%; bottom: 0; pointer-events: none; }
+.hero-stage { position: relative; align-self: start; margin-top: 10px; display: flex; align-items: flex-start; }
+.tower { position: absolute; z-index: 0; width: 64%; right: -10%; top: -4%; pointer-events: none; }
+.editor { position: relative; z-index: 2; width: 88%; margin-left: auto; }
+.tower-front { position: absolute; z-index: 3; width: 34%; left: 0; bottom: 4%; pointer-events: none; }
 .sea {
   position: relative;
   z-index: 3;
@@ -611,58 +625,61 @@ onBeforeUnmount(() => {
   mask-image: linear-gradient(180deg, #000 55%, transparent 96%);
 }
 
-/* ============ Dojo melayang ============ */
-.hero { z-index: 2; }
-.island { z-index: 1; margin-top: -12vh; padding-top: 10px; }
-.land {
-  left: 0;
-  top: -130px;
-  width: 100%;
-  z-index: 0;
-  pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 92%);
-  mask-image: linear-gradient(180deg, #000 62%, transparent 92%);
-}
-.altitude { position: absolute; z-index: 4; left: 34px; top: 90px; height: 440px; width: 200px; pointer-events: none; }
-.altitude::before {
-  content: '';
+/* ============ Terbang turun ke dojo (adegan 3D terkunci saat scroll) ============ */
+.flight { z-index: 1; }
+.flight-pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; z-index: 0; }
+.hero { position: relative; z-index: 2; margin-top: -100vh; margin-top: -100dvh; }
+.flight-tail { height: 160vh; }
+.flight.is-mobile .flight-tail { height: 190vh; }
+.world-scrim {
   position: absolute;
-  left: 6px;
-  top: 10px;
-  bottom: 10px;
-  width: 2px;
-  background: repeating-linear-gradient(180deg, #0E1020 0 10px, transparent 10px 22px);
-  opacity: 0.7;
+  inset: 0;
+  pointer-events: none;
+  /* bayangan biru di sisi teks supaya judul putih tetap terbaca di atas pemandangan */
+  background:
+    radial-gradient(60% 70% at 18% 45%, rgba(4, 40, 130, 0.5), transparent 70%),
+    linear-gradient(180deg, rgba(4, 40, 130, 0.25), transparent 30%);
 }
-.alt-mark { position: absolute; left: -6px; display: flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; border-radius: 999px; background: #fff; border: 2px solid #0E1020; box-shadow: 3px 4px 0 #0E1020; font-size: 12.5px; font-weight: 700; color: #0E1020; white-space: nowrap; }
-.alt-mark i { width: 12px; height: 12px; border-radius: 50%; background: #2D6BFF; border: 2px solid #0E1020; }
-.alt-top { top: 0; }
-.alt-bot { bottom: 0; }
-.alt-bot i { background: #E0463C; border-radius: 4px; }
-.island-stage {
-  position: relative;
-  z-index: 2;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 40px 40px 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.7fr);
-  align-items: center;
-  gap: 10px;
+.altimeter {
+  position: absolute;
+  z-index: 3;
+  left: 28px;
+  top: 50%;
+  height: 44vh;
+  display: flex;
+  gap: 12px;
+  translate: 0 -50%;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
 }
-.dojo-float { position: relative; z-index: 2; animation: island-bob 9s ease-in-out infinite alternate; }
-.dojo { display: block; width: 100%; height: auto; filter: drop-shadow(0 34px 30px rgba(10, 60, 150, 0.32)); }
-@keyframes island-bob { from { transform: translateY(-12px) rotate(-0.4deg); } to { transform: translateY(12px) rotate(0.4deg); } }
-.ic { position: absolute; z-index: 3; pointer-events: none; }
-.ic-1 { left: 4%; top: 30%; width: 130px; }
-.ic-2 { left: 50%; top: 66%; width: 230px; }
-.ic-3 { left: 0; top: 74%; width: 250px; }
+.altimeter.on { opacity: 1; }
+.alt-track { position: relative; width: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.55); border: 2px solid #0E1020; }
+.alt-track i { position: absolute; left: 50%; width: 18px; height: 18px; border-radius: 50%; background: #E0463C; border: 2.5px solid #0E1020; translate: -50% -50%; }
+.alt-read {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: #fff;
+  color: #0E1020;
+  border: 2.5px solid #0E1020;
+  box-shadow: 4px 5px 0 #0E1020;
+  font-variant-numeric: tabular-nums;
+}
+.alt-read strong { font-size: 20px; font-weight: 800; letter-spacing: -0.01em; }
+.alt-read span { font-size: 12px; font-weight: 600; color: #3A4466; }
 .dojo-card {
-  position: relative;
+  position: absolute;
   z-index: 4;
+  right: max(40px, 5vw);
+  top: 50%;
+  width: 340px;
+  translate: 0 -50%;
   padding: 26px;
   border-radius: 26px;
-  background: rgba(10, 26, 86, 0.62);
+  background: rgba(10, 26, 86, 0.72);
   border: 2.5px solid #0E1020;
   box-shadow: 8px 10px 0 #0E1020, 0 30px 60px rgba(4, 30, 90, 0.3);
   backdrop-filter: blur(16px);
@@ -671,7 +688,10 @@ onBeforeUnmount(() => {
 .dojo-card h2 { margin: 0 0 10px; font-size: 32px; font-weight: 800; letter-spacing: -0.02em; }
 .dojo-card p { margin: 0 0 20px; font-size: 16px; line-height: 1.6; color: #E4EEFF; }
 .dojo-card .btn-white { padding: 13px 22px; font-size: 15px; border: 2.5px solid #0E1020; box-shadow: 4px 5px 0 #0E1020; }
-.island .sea { margin-top: -11vw; }
+.card-enter-active, .card-leave-active { transition: opacity 0.45s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.card-enter-from, .card-leave-to { opacity: 0; transform: translateX(30px); }
+.courses { z-index: 3; }
+.courses > .sea { margin: -16vw 0 -4vw -6%; }
 
 .plane { position: absolute; width: 34px; opacity: 0.95; filter: drop-shadow(0 4px 6px rgba(0, 30, 90, 0.2)); }
 .plane-1 { top: 7%; left: -60px; animation: fly 28s linear infinite; }
@@ -933,24 +953,25 @@ onBeforeUnmount(() => {
   .play-ring { width: 44px; height: 44px; }
   .features { max-width: none; padding: 14px 4px; }
   .features li { font-size: 12px; }
-  .hero-stage { margin-top: 56px; }
+  .hero-stage { margin-top: 30vh; }
   .plane-2 { display: none; }
   .plane-1 { top: 5%; }
-  .tower { width: 120%; left: -10%; bottom: -18%; }
-  .tower-front { width: 70%; left: -18%; bottom: -6%; }
+  .tower { width: 92%; left: 4%; right: auto; top: auto; bottom: -12%; }
+  .tower-front { width: 54%; left: -12%; bottom: -6%; }
   .sea { width: 160%; margin: -30vw 0 -10vw -30%; }
-  .island { margin-top: 30px; padding-top: 0; }
-  .tower { width: 96%; left: 2%; bottom: -10%; }
-  .land { width: 230%; left: -65%; top: -90px; }
-  .altitude, .ic-3 { display: none; }
-  .island-stage { grid-template-columns: 1fr; padding: 20px 14px 0; gap: 0; }
-  .dojo-float { width: 112%; margin-left: -6%; }
-  .ic-1 { width: 80px; left: 2%; top: 12%; }
-  .ic-2 { width: 150px; left: 58%; top: 40%; }
-  .dojo-card { margin: 6px 4px 0; padding: 22px; }
-  .dojo-card h2 { font-size: 28px; }
-  .dojo-card p { font-size: 15px; }
-  .island .sea { margin-top: -8vw; }
+  .world-scrim { background: linear-gradient(180deg, rgba(4, 40, 130, 0.55), rgba(4, 40, 130, 0.25) 55%, transparent 80%); }
+  .altimeter { left: 14px; top: 74px; height: auto; translate: none; }
+  .alt-track { display: none; }
+  .alt-read { flex-direction: row; align-items: baseline; gap: 8px; }
+  .features { display: none; }
+  .alt-read { padding: 6px 10px; }
+  .alt-read strong { font-size: 16px; }
+  .alt-read span { font-size: 11px; }
+  .dojo-card { left: 14px; right: 14px; top: auto; bottom: 18px; width: auto; translate: none; padding: 20px; }
+  .dojo-card h2 { font-size: 26px; }
+  .dojo-card p { font-size: 14.5px; margin-bottom: 16px; }
+  .card-enter-from, .card-leave-to { transform: translateY(30px); }
+  .courses > .sea { margin: -30vw 0 -10vw -30%; }
   .courses { padding: 40px 0 110px; }
   .sec-sub { font-size: 16px; }
   .course-tab { padding: 11px 16px; font-size: 14px; flex: 1; justify-content: center; }
@@ -975,7 +996,7 @@ onBeforeUnmount(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sun-glow, .bob, .dojo-float, .plane, .stars-m, .stars-l, .nebula, .shoot, .planet-bands, .moon, .planet-glow, .planet-system, .live-dot, .flame, .c-star { animation: none; }
+  .sun-glow, .bob, .plane, .stars-m, .stars-l, .nebula, .shoot, .planet-bands, .moon, .planet-glow, .planet-system, .live-dot, .flame, .c-star { animation: none; }
   .plane { display: none; }
   [data-reveal] { opacity: 1; transform: none; transition: none; }
   .c-lines line { opacity: 1; transition: none; }
