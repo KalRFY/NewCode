@@ -124,7 +124,7 @@
             <TrophyIcon class="empty-icon" />
             <h4>No combat history yet</h4>
             <p>Train in the Dojo Arena to list your completed challenges here.</p>
-            <router-link to="/" class="btn btn-primary btn-sm inline-flex">ENTER DOJO</router-link>
+            <router-link to="/dojo" class="btn btn-primary btn-sm inline-flex">ENTER DOJO</router-link>
           </div>
         </div>
 
